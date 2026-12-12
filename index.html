@@ -87,7 +87,7 @@ function recat(){if((st.cv||0)>=1)return;const mv={'Plain concrete strip foundat
  for(const i in st.icat){if(/^REINFORCED CONCRETE - /.test(st.icat[i]))st.icat[i]='REINFORCED CONCRETE';if(mv[i])st.icat[i]=mv[i]}st.cv=1}
 function vDash(){const p=P(),R=rows(p),T=sum(R),mu=T.w+T.o+T.p,pc=x=>T.tot?x/T.tot*100:0,u=unpriced(p);
  const seg=[['Materials',T.mat,'#3f6ad8'],['Labour',T.lab,'#e0a31a'],['Plant',T.pl,'#64748b'],['Wastage, overhead & profit',mu,'#8b5cf6']];
- const top=[...R].sort((a,b)=>b.c.tot-a.c.tot).slice(0,6).map(({l,c})=>`<tr><td class="it">${esc(l.i)}${l.d?`<br><small class="mut">${esc(l.d)}</small>`:''}</td><td>${N(l.q)}</td><td>${M(c.tot)}</td></tr>`).join('');
+ const top=[...R].sort((a,b)=>b.c.tot-a.c.tot).slice(0,6).map(({l,c})=>`<tr><td class="it">${esc(l.i)}${l.d?' - '+esc(l.d):''}</td><td>${N(l.q)}</td><td>${M(c.tot)}</td></tr>`).join('');
  return `<h2>Dashboard</h2><div class="card"><label>Project name</label><input style="width:100%" data-f="pname" value="${esc(p.name)}"></div>
  ${u.length?`<div class="warn">No price on file for: ${u.map(esc).join(', ')}. These items are costed at ₦0 until you add a rate in the Price Book.</div>`:''}
  <div class="kpis">${kp('Total estimate',M(T.tot))}${kp('Direct cost',M(T.dir))}${kp('Work items',R.filter(x=>x.l.q>0).length)}${kp('Crew days (sequential)',N(T.days,1))}</div>
@@ -122,7 +122,7 @@ function vMat(){const p=P(),A=matAgg(p),t=A.reduce((a,o)=>a+o.cost,0);
  ${A.map(o=>`<tr><td class="it">${esc(o.m)}</td><td>${N(o.q,2)}</td><td>${N(o.ord,2)}</td><td>${esc(o.u)}</td><td>${o.r?M(o.r):'<b style="color:var(--warn)">no rate</b>'}</td><td>${M(o.cost)}</td><td class="it mut" style="font-size:12px">${esc([...o.cats].join(', '))}</td></tr>`).join('')||'<tr><td class="it" colspan=7>Add BOQ items first.</td></tr>'}</tbody><tfoot><tr><td>Total</td><td></td><td></td><td></td><td></td><td>${M(t)}</td><td></td></tr></tfoot></table></div>`}
 function vLab(){const R=rows(P()).filter(x=>!lCat||catOf(x.l.i)===lCat),T=sum(R);
  return `<div class="row" style="align-items:center"><h2 style="margin-right:auto">Labour Schedule</h2><div style="flex:none"><button class="b p" data-a="export">Download Excel</button></div></div><div class="card"><label>Trade section</label><select data-f="cat:l" style="width:100%">${catOptsP(lCat,P().lines)}</select></div><div class="tw"><table><thead><tr><th>#</th><th class="l">Work item</th><th class="l">Crew</th><th>Daily cost</th><th>Output/day</th><th>Qty</th><th>Days</th><th>Labour cost</th></tr></thead><tbody>
- ${R.map(({l,c},k)=>{const w=labR(l.i)||{};return `<tr><td>${k+1}</td><td class="it">${esc(l.i)}${l.d?`<br><small class="mut">${esc(l.d)}</small>`:''}</td><td class="l">${esc(w.crew||'-')}</td><td>${M(w.cost)}</td><td>${N(w.prod)} ${esc(w.u||'')}</td><td>${N(l.q)}</td><td>${N(c.days,2)}</td><td>${M(c.lab)}</td></tr>`}).join('')||'<tr><td class="it" colspan=8>Add BOQ items first.</td></tr>'}</tbody><tfoot><tr><td></td><td>Total</td><td></td><td></td><td></td><td></td><td>${N(T.days,1)}</td><td>${M(T.lab)}</td></tr></tfoot></table></div>`}
+ ${R.map(({l,c},k)=>{const w=labR(l.i)||{};return `<tr><td>${k+1}</td><td class="it">${esc(l.i)}${l.d?' - '+esc(l.d):''}</td><td class="l">${esc(w.crew||'-')}</td><td>${M(w.cost)}</td><td>${N(w.prod)} ${esc(w.u||'')}</td><td>${N(l.q)}</td><td>${N(c.days,2)}</td><td>${M(c.lab)}</td></tr>`}).join('')||'<tr><td class="it" colspan=8>Add BOQ items first.</td></tr>'}</tbody><tfoot><tr><td></td><td>Total</td><td></td><td></td><td></td><td></td><td>${N(T.days,1)}</td><td>${M(T.lab)}</td></tr></tfoot></table></div>`}
 const inp=(c,i,f,n,w)=>`<input ${n?'type="number" step="any" data-n="1"':''} data-f="db:${c}:${i}:${f}" value="${esc(st[c][i][f])}">`;
 const fl=(a,k)=>a.map((o,i)=>[o,i]).filter(([o])=>(!q||String(o[k]).toLowerCase().includes(q.toLowerCase()))&&(!fCat||k!=='i'||catOf(o.i)===fCat));
 function vDb(){const tabs=[['mats','Materials'],['rec','Recipes'],['lab','Labour'],['plant','Plant']];let b='';
@@ -184,9 +184,9 @@ function render(){if(!st){sub=null;isAdmin=false;tourEnd();return renderAuth()}r
  $('#m').innerHTML=bcBanner()+(V[view]||V.dash)()+foot()}
 function toast(t){const e=$('#toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',2600)}
 async function exportX(){if(!window.XLSX)return toast('Excel library did not load');const p=P(),R=rows(p),T=sum(R),A=matAgg(p),u=XLSX.utils,wb=u.book_new();
- u.book_append_sheet(wb,u.aoa_to_sheet([['#','Work item','Description','Qty','Unit','Material','Labour','Days','Plant','Direct','Wastage','Overhead','Profit','Total'],...R.map(({l,c},k)=>[k+1,l.i,l.d||'',l.q,unitOf(l.i),c.mat,c.lab,c.days,c.pl,c.dir,c.w,c.o,c.p,c.tot]),['','TOTAL','','','',T.mat,T.lab,T.days,T.pl,T.dir,T.w,T.o,T.p,T.tot]]),'Project BOQ');
+ u.book_append_sheet(wb,u.aoa_to_sheet([['#','Work item','Qty','Unit','Material','Labour','Days','Plant','Direct','Wastage','Overhead','Profit','Total'],...R.map(({l,c},k)=>[k+1,l.i+(l.d?' - '+l.d:''),l.q,unitOf(l.i),c.mat,c.lab,c.days,c.pl,c.dir,c.w,c.o,c.p,c.tot]),['','TOTAL','','',T.mat,T.lab,T.days,T.pl,T.dir,T.w,T.o,T.p,T.tot]]),'Project BOQ');
  u.book_append_sheet(wb,u.aoa_to_sheet([['Material','Unit','Qty required','Order qty (incl. wastage)','Rate','Cost'],...A.map(o=>[o.m,o.u,o.q,o.ord,o.r,o.cost])]),'Material Schedule');
- u.book_append_sheet(wb,u.aoa_to_sheet([['Work item','Description','Crew','Daily cost','Output/day','Qty','Days','Labour cost'],...R.map(({l,c})=>{const w=labR(l.i)||{};return[l.i,l.d||'',w.crew,w.cost,w.prod,l.q,c.days,c.lab]})]),'Labour Schedule');
+ u.book_append_sheet(wb,u.aoa_to_sheet([['Work item','Crew','Daily cost','Output/day','Qty','Days','Labour cost'],...R.map(({l,c})=>{const w=labR(l.i)||{};return[l.i+(l.d?' - '+l.d:''),w.crew,w.cost,w.prod,l.q,c.days,c.lab]})]),'Labour Schedule');
  const buf=XLSX.write(wb,{bookType:'xlsx',type:'array'});
  await saveBlob((p.name.replace(/[^\w\- ]+/g,'').trim()||'estimate')+'.xlsx',new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}))}
 function act(a,x){const p=P();if(!['delmat','delitem','delplant','dellab','dp','reset'].includes(a))armed='';
@@ -392,7 +392,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-tour]');if
  if(a==='start')tourGo(0);else if(a==='next')tourGo(ti+1);else if(a==='back')tourGo(ti-1);else if(a==='skip'){tourEnd(true);toast('Tap ? Tour any time to replay it')}});
 function maybeTour(){let d='';try{d=localStorage.getItem(tkey())}catch(e){}if(!d&&st&&access().ok)setTimeout(()=>{if(st&&ti<0)tourGo(0)},700)}
 
-const APP_VER='v3 · 12 Dec 2026';
+const APP_VER='v4 · 12 Dec 2026';
 const foot=()=>`<p class="mut" style="text-align:center;font-size:11.5px;margin:18px 0 6px">QS Assistant by Quantivault Technologies · ${APP_VER}</p>`;
 boot();
 </script></body></html>
