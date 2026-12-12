@@ -181,7 +181,7 @@ const V={dash:vDash,boq:vBoq,rate:vRate,mat:vMat,lab:vLab,db:vDb},NAV=[['dash','
 V.sub=()=>vSub(false);V.admin=()=>vAdmin();const NAVX=()=>NAV.concat([['sub','Subscription']],isAdmin?[['admin','Admin']]:[]);
 function render(){if(!st){sub=null;isAdmin=false;tourEnd();return renderAuth()}recat();if(!access().ok)return renderLock();$('#nav').innerHTML=NAVX().map(([k,t])=>`<button class="${k===view?'on':''}" data-a="v:${k}">${t}</button>`).join('');
  $('#ph').innerHTML=`<select data-f="proj" style="max-width:180px">${st.projects.map(p=>`<option value="${p.id}" ${p.id===st.cur?'selected':''}>${esc(p.name)}</option>`).join('')}</select> <button class="b p" data-a="export">Export Excel</button> <button class="b" data-tour="start">? Tour</button> ${badge()} <button class="b" id="inst" style="${dip?'':'display:none'}">Download / Install</button> <span id="sync" class="mut" style="font-size:12px"></span> <button class="b" data-a="signout" title="${esc(user?user.email:'')}">Sign out</button>`;setSync(canSync?(syncS||'saved'):'off');
- $('#m').innerHTML=bcBanner()+(V[view]||V.dash)()}
+ $('#m').innerHTML=bcBanner()+(V[view]||V.dash)()+foot()}
 function toast(t){const e=$('#toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',2600)}
 async function exportX(){if(!window.XLSX)return toast('Excel library did not load');const p=P(),R=rows(p),T=sum(R),A=matAgg(p),u=XLSX.utils,wb=u.book_new();
  u.book_append_sheet(wb,u.aoa_to_sheet([['#','Work item','Description','Qty','Unit','Material','Labour','Days','Plant','Direct','Wastage','Overhead','Profit','Total'],...R.map(({l,c},k)=>[k+1,l.i,l.d||'',l.q,unitOf(l.i),c.mat,c.lab,c.days,c.pl,c.dir,c.w,c.o,c.p,c.tot]),['','TOTAL','','','',T.mat,T.lab,T.days,T.pl,T.dir,T.w,T.o,T.p,T.tot]]),'Project BOQ');
@@ -241,7 +241,7 @@ create policy "qs_state insert own" on public.qs_state for insert with check ((s
 create policy "qs_state update own" on public.qs_state for update using ((select auth.uid()) = user_id) with check ((select auth.uid()) = user_id);
 create policy "qs_state delete own" on public.qs_state for delete using ((select auth.uid()) = user_id);`;
 const wipeLocal=()=>{try{if(user)localStorage.removeItem(KEY+':'+user.id)}catch(e){}};
-function renderAuth(){$('#nav').innerHTML='';$('#ph').innerHTML='';$('#m').innerHTML=vAuth()+instCard()}
+function renderAuth(){$('#nav').innerHTML='';$('#ph').innerHTML='';$('#m').innerHTML=vAuth()+instCard()+foot()}
 function vAuth(){
  if(!window.supabase)return `<div class="card auth"><h2>Could not load Supabase</h2><p class="mut">The Supabase library did not load. Check your internet connection and reload.</p></div>`;
  if(!sb)return `<div class="card auth"><h2>Connect Supabase</h2><p class="mut">Paste your project URL and anon (public) key from Supabase → Project Settings → API. They are saved in this browser only. To make this permanent, put them in the SUPABASE_URL and SUPABASE_ANON_KEY constants at the top of the script.</p><label>Project URL</label><input id="sbu" placeholder="https://xxxx.supabase.co"><label style="margin-top:8px">Anon public key</label><input id="sbk"><div style="margin-top:12px"><button class="b p" data-a="cfgsave">Save and continue</button></div></div>`;
@@ -317,7 +317,7 @@ function bcBanner(){const A=access();let h='';
  if(A.t==='trial')h+=`<div class="warn">Free trial: ${left(A.left)} left. <button class="lnk" data-a="v:sub">Subscribe</button></div>`;
  const b=bcs[0];let seen='';try{seen=localStorage.getItem('qs-bc-seen')||''}catch(e){}
  if(b&&String(b.id)!==seen)h+=`<div class="okm">📢 ${esc(b.message)} <button class="x" data-a="bcx:${b.id}" style="float:right;color:inherit">×</button></div>`;return h}
-function renderLock(){tourEnd();$('#nav').innerHTML='';$('#ph').innerHTML='';$('#m').innerHTML=vSub(true)}
+function renderLock(){tourEnd();$('#nav').innerHTML='';$('#ph').innerHTML='';$('#m').innerHTML=vSub(true)+foot()}
 function vSub(lock){const A=access(),s=sub||{};
  const stat=A.t==='admin'?'Admin account · full access':A.t==='paid'?`${esc(pn(s.plan))} plan · active until ${fd(s.expires_at)} (${left(A.left)} left)`:A.t==='trial'?`Free trial · ${left(A.left)} remaining`:'No active plan';
  return(lock?`<div class="card" style="text-align:center"><h2>${A.t==='expired'?'Your subscription has expired':A.t==='ended'?'Your free trial has ended':'Subscription required'}</h2><p class="mut" style="margin:0">Choose a plan to unlock QS Assistant. Your projects and data are safe and will be here when you subscribe.</p></div>`:`<h2>Subscription</h2><div class="card"><b>${stat}</b></div>`)
@@ -392,5 +392,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-tour]');if
  if(a==='start')tourGo(0);else if(a==='next')tourGo(ti+1);else if(a==='back')tourGo(ti-1);else if(a==='skip'){tourEnd(true);toast('Tap ? Tour any time to replay it')}});
 function maybeTour(){let d='';try{d=localStorage.getItem(tkey())}catch(e){}if(!d&&st&&access().ok)setTimeout(()=>{if(st&&ti<0)tourGo(0)},700)}
 
+const APP_VER='v3 · 12 Dec 2026';
+const foot=()=>`<p class="mut" style="text-align:center;font-size:11.5px;margin:18px 0 6px">QS Assistant by Quantivault Technologies · ${APP_VER}</p>`;
 boot();
 </script></body></html>
