@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#132c54"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="QS Assistant"><link rel="apple-touch-icon" href="icon-192.png"><link rel="icon" type="image/png" href="icon-192.png">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>QS Assistant</title>
 <meta name="claude:search" content="QS Assistant: construction cost estimating web app for quantity surveyors. Build a Bill of Quantities, run rate analysis from material, labour and plant databases, and get material and labour schedules with totals. Clean dashboard layout; similar to an online BOQ and rate analysis tool, with Excel export. Library of work items for all building types (preliminaries to provisional sums) that users trim to their own project.">
@@ -179,7 +180,7 @@ function vImp(){if(!imp)return'';const m=imp.rows.filter(r=>r.i).length;
 const V={dash:vDash,boq:vBoq,rate:vRate,mat:vMat,lab:vLab,db:vDb},NAV=[['dash','Dashboard'],['boq','BOQ'],['rate','Rate Analysis'],['mat','Materials'],['lab','Labour'],['db','Price Book']];
 V.sub=()=>vSub(false);V.admin=()=>vAdmin();const NAVX=()=>NAV.concat([['sub','Subscription']],isAdmin?[['admin','Admin']]:[]);
 function render(){if(!st){sub=null;isAdmin=false;return renderAuth()}recat();if(!access().ok)return renderLock();$('#nav').innerHTML=NAVX().map(([k,t])=>`<button class="${k===view?'on':''}" data-a="v:${k}">${t}</button>`).join('');
- $('#ph').innerHTML=`<select data-f="proj" style="max-width:180px">${st.projects.map(p=>`<option value="${p.id}" ${p.id===st.cur?'selected':''}>${esc(p.name)}</option>`).join('')}</select> <button class="b p" data-a="export">Export Excel</button> ${badge()} <span id="sync" class="mut" style="font-size:12px"></span> <button class="b" data-a="signout" title="${esc(user?user.email:'')}">Sign out</button>`;setSync(canSync?(syncS||'saved'):'off');
+ $('#ph').innerHTML=`<select data-f="proj" style="max-width:180px">${st.projects.map(p=>`<option value="${p.id}" ${p.id===st.cur?'selected':''}>${esc(p.name)}</option>`).join('')}</select> <button class="b p" data-a="export">Export Excel</button> ${badge()} <button class="b" id="inst" style="${dip?'':'display:none'}">Install app</button> <span id="sync" class="mut" style="font-size:12px"></span> <button class="b" data-a="signout" title="${esc(user?user.email:'')}">Sign out</button>`;setSync(canSync?(syncS||'saved'):'off');
  $('#m').innerHTML=bcBanner()+(V[view]||V.dash)()}
 function toast(t){const e=$('#toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',2600)}
 async function exportX(){if(!window.XLSX)return toast('Excel library did not load');const p=P(),R=rows(p),T=sum(R),A=matAgg(p),u=XLSX.utils,wb=u.book_new();
@@ -292,7 +293,7 @@ async function boot(){const c=cfg();recovering=/type=recovery/.test(location.has
 
 /* ===== SUBSCRIPTIONS, PAYSTACK, ADMIN ===== */
 const PAYSTACK_KEY='pk_live_2340aef3822f94e6080a0c7e5acdfe65c048307a';
-const BANK_INFO='Bank transfer option: edit BANK_INFO Bank Name: Opay, Account Name Ogbe Gideon Egahi, Bank Number: 8162513797, then tap "Request approval" after paying.';
+const BANK_INFO='Pay by bank transfer: Opay · Account name: Ogbe Gideon Egahi · Account number: 8162513797. After paying, tap "Paid by transfer? Request approval" on your plan and your access will be activated once confirmed.';
 const PLANS=[
  {k:'monthly',n:'Monthly',p:10000,o:10000,d:30,note:'Billed monthly · No discount',eq:''},
  {k:'quarterly',n:'Quarterly',p:27000,o:30000,d:90,note:'Save ₦3,000 (10% off)',eq:'₦9,000/month'},
@@ -355,6 +356,13 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-a]')
  else if(a==='addel'){if(admArm!==x){admArm=x;render();return}admArm='';const{error}=await sb.rpc('admin_delete_user',{uid:x});toast(error?error.message:'Subscriber deleted');admLoaded=false;render()}
  else if(a==='bcsend'){const m=(document.getElementById('bcm').value||'').trim();if(!m)return toast('Type a message first');const{error}=await sb.from('qs_broadcasts').insert({message:m});toast(error?error.message:'Broadcast sent');admLoaded=false;render()}
  else if(a==='bcdel'){const{error}=await sb.from('qs_broadcasts').delete().eq('id',+x);toast(error?error.message:'Broadcast deleted');admLoaded=false;render()}});
+
+/* ===== INSTALL AS APP (PWA) ===== */
+let dip=null;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();dip=e;const b=document.getElementById('inst');if(b)b.style.display=''});
+addEventListener('appinstalled',()=>{dip=null;const b=document.getElementById('inst');if(b)b.style.display='none'});
+if('serviceWorker' in navigator&&location.protocol.startsWith('http'))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+document.addEventListener('click',async e=>{if(!e.target.closest('#inst')||!dip)return;dip.prompt();await dip.userChoice;dip=null;e.target.closest('#inst').style.display='none'});
 
 boot();
 </script></body></html>
