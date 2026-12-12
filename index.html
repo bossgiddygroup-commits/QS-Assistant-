@@ -291,8 +291,8 @@ async function boot(){const c=cfg();recovering=/type=recovery/.test(location.has
  const{data}=await sb.auth.getSession();if(!data.session&&!recovering)render()}
 
 /* ===== SUBSCRIPTIONS, PAYSTACK, ADMIN ===== */
-const PAYSTACK_KEY='pk_test_REPLACE_WITH_YOUR_PAYSTACK_PUBLIC_KEY';
-const BANK_INFO='Bank transfer option: edit BANK_INFO in the code with your account name, bank and number, then tap "Request approval" after paying.';
+const PAYSTACK_KEY='pk_live_2340aef3822f94e6080a0c7e5acdfe65c048307a';
+const BANK_INFO='Bank transfer option: edit BANK_INFO Bank Name: Opay, Account Name Ogbe Gideon Egahi, Bank Number: 8162513797, then tap "Request approval" after paying.';
 const PLANS=[
  {k:'monthly',n:'Monthly',p:10000,o:10000,d:30,note:'Billed monthly · No discount',eq:''},
  {k:'quarterly',n:'Quarterly',p:27000,o:30000,d:90,note:'Save ₦3,000 (10% off)',eq:'₦9,000/month'},
