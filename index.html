@@ -328,7 +328,7 @@ function vSub(lock){const A=access(),s=sub||{};
  +(subErr?`<div class="warn">Could not check your subscription: ${esc(subErr)}. Run the subscription SQL in Supabase, then reload.</div>`:'')
  +(s.pending_plan?`<div class="okm">Your request for the ${esc(pn(s.pending_plan))} plan is waiting for admin approval.</div>`:'')
  +`<div class="kpis" style="grid-template-columns:repeat(auto-fit,minmax(230px,1fr))">${PLANS.map((p,i)=>`<div class="card" style="margin:0"><h3>${i+1}. ${p.n} Subscription</h3><div class="big">${M(p.p)}${p.o>p.p?` <small style="text-decoration:line-through;font-weight:400">${M(p.o)}</small>`:''}</div><div class="mut" style="font-size:13px;margin:4px 0 10px">${p.note}${p.eq?`<br>Equivalent to ${p.eq}`:''}</div><button class="b p" style="width:100%" data-a="pay:${p.k}">Pay with Paystack</button><button class="lnk" data-a="req:${p.k}" style="font-size:12.5px">Paid by transfer? Request approval</button></div>`).join('')}</div>`
- +`<p class="mut" style="font-size:12.5px">${esc(BANK_INFO)}</p>`+(lock?`<button class="b" data-a="signout">Sign out</button>`:'')}
+ +`<p class="mut" style="font-size:12.5px">${esc(BANK_INFO)}</p><button class="b" data-sup="1" style="background:#25D366;color:#fff;border-color:#25D366">💬 Need help with payment? Chat with customer service</button>`+(lock?`<button class="b" data-a="signout">Sign out</button>`:'')}
 function pay(k){const p=PLANS.find(x=>x.k===k);if(!window.PaystackPop)return toast('Paystack did not load. Check your connection');
  if(/REPLACE/.test(PAYSTACK_KEY))return toast('Set PAYSTACK_KEY in the code first');
  const ref='QS'+Date.now()+Math.floor(Math.random()*1e6);
@@ -514,7 +514,29 @@ async function boqExcel(){const p=P(),D=boqData(p),B=D.B;if(!D.bills.length)retu
  const buf=await wb.xlsx.writeBuffer();await saveBlob((p.name.replace(/[^\w\- ]+/g,'').trim()||'project')+' - BOQ.xlsx',new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));toast('Excel downloaded')}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-bill]');if(!b)return;if(b.dataset.bill==='xl')boqExcel();else boqPrint()});
 
-const APP_VER='v8 · 12 Dec 2026';
-const foot=()=>`<p class="mut" style="text-align:center;font-size:11.5px;margin:18px 0 6px">QS Assistant by Quantivault Technologies · ${APP_VER}</p>`;
+/* ===== CUSTOMER SERVICE (WhatsApp, call, email) ===== */
+const SUP={l1:'2348104144244',l2:'2348110462209',d1:'0810 414 4244',d2:'0811 046 2209',mail:'support.quantivault@gmail.com'};
+{const c=document.createElement('style');c.textContent=`
+#sfab{position:fixed;right:14px;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:28;background:#25D366;color:#fff;border:0;border-radius:99px;padding:11px 16px;font-weight:700;font-size:14px;box-shadow:0 4px 16px rgba(0,0,0,.3);cursor:pointer}
+#m{padding-bottom:70px}
+#sup{position:fixed;inset:0;z-index:50}#sup .sbk{position:absolute;inset:0;background:rgba(0,0,0,.45)}
+#sup .ssh{position:absolute;left:0;right:0;bottom:0;max-width:520px;margin:0 auto;background:var(--card);color:var(--tx);border-radius:16px 16px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom,0px));box-shadow:0 -8px 30px rgba(0,0,0,.3)}
+#sup .wa{display:block;background:#25D366;color:#fff!important;text-decoration:none;text-align:center;font-weight:700;padding:13px;border-radius:10px;margin-bottom:8px}
+#sup .sl{display:block;text-align:center;border:1px solid var(--bd);border-radius:10px;padding:10px;text-decoration:none;color:var(--tx)!important;font-weight:600;font-size:13.5px}
+@media print{#sfab,#sup{display:none!important}}`;document.head.appendChild(c)}
+{const f=document.createElement('button');f.id='sfab';f.dataset.sup='open';f.textContent='💬 Support';document.body.appendChild(f)}
+function supMsg(){const N={dash:'Dashboard',boq:'Price Analysis',bill:'BOQ',rate:'Rate Analysis',mat:'Materials',lab:'Labour',db:'Price Book',sub:'Subscription',admin:'Admin',tut:'Tutorial'};
+ let t='Hello Quantivault support, I need help with QS Assistant.';if(user&&user.email)t+='\nMy account: '+user.email;t+='\nPage: '+(st&&user?(N[view]||view):'Sign in');return t}
+function supClose(){const o=document.getElementById('sup');if(o)o.remove()}
+function supOpen(){supClose();const m=encodeURIComponent(supMsg()),w=n=>`https://wa.me/${n}?text=${m}`,o=document.createElement('div');o.id='sup';
+ o.innerHTML=`<div class="sbk" data-sup="close"></div><div class="ssh"><div class="row" style="align-items:center"><h3 style="margin:0 auto 0 0">Customer service</h3><div style="flex:none;min-width:0"><button class="x" data-sup="close" style="font-size:24px">×</button></div></div>
+<p class="mut" style="margin:6px 0 12px;font-size:13.5px">Need help with payment, your subscription or how to use the app? Chat with us on WhatsApp and we will reply as soon as we can.</p>
+<a class="wa" href="${w(SUP.l1)}" target="_blank" rel="noopener">💬 WhatsApp Line 1 · ${SUP.d1}</a><a class="wa" href="${w(SUP.l2)}" target="_blank" rel="noopener">💬 WhatsApp Line 2 · ${SUP.d2}</a>
+<div class="row" style="margin-bottom:8px"><div><a class="sl" href="tel:+${SUP.l1}">📞 Call Line 1</a></div><div><a class="sl" href="tel:+${SUP.l2}">📞 Call Line 2</a></div></div>
+<a class="sl" href="mailto:${SUP.mail}?subject=${encodeURIComponent('QS Assistant support')}&body=${m}">✉ ${SUP.mail}</a></div>`;document.body.appendChild(o)}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-sup]');if(!b)return;if(b.dataset.sup==='close')supClose();else supOpen()});
+
+const APP_VER='v9 · 14 Dec 2026';
+const foot=()=>`<p class="mut" style="text-align:center;font-size:11.5px;margin:18px 0 6px">QS Assistant by Quantivault Technologies · ${APP_VER} · <button class="lnk" data-sup="1">Customer service</button></p>`;
 boot();
 </script></body></html>
