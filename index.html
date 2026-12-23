@@ -198,7 +198,7 @@ function vDb(){const tabs=[['mats','Materials'],['rec','Recipes'],['lab','Labour
   <div class="card"><h3>Create a new work item</h3><div class="row"><div class="grow"><label>Name</label><input id="ri" style="width:100%"></div><div><label>Unit</label><input id="ru" style="width:100%" placeholder="m²"></div><div><label>Trade section</label><input id="rc" list="cl" style="width:100%" placeholder="Pick or type new"><datalist id="cl">${catList().map(c=>`<option value="${esc(c)}">`).join('')}</datalist></div><div><button class="b p" data-a="addrec">Create</button></div></div><small class="mut">Then add its resources above, and set its crew in the Labour tab.</small></div>`}
  if(dbtab==='lab')b=srch+`<div class="tw"><table><thead><tr><th class="l">Work item</th><th class="l">Crew</th><th>Crew cost/day</th><th>Output/day</th><th>Unit</th><th></th></tr></thead><tbody>${fl(st.lab,'i').map(([o,i])=>`<tr><td class="it">${esc(o.i)}</td><td class="l">${inp('lab',i,'crew')}</td><td>${inp('lab',i,'cost',1)}</td><td>${inp('lab',i,'prod',1)}</td><td>${esc(o.u)}</td><td><button class="x" data-a="dellab:${i}">${armed==='lb'+i?'Tap again':'×'}</button></td></tr>`).join('')}</tbody></table></div>${labForm()}`;
  if(dbtab==='plant')b=srch+`<div class="tw"><table><thead><tr><th class="l">Work item</th><th class="l">Plant</th><th>Rate/day</th><th>Output/day</th><th>Min. days</th><th>Mobilisation</th><th></th></tr></thead><tbody>${fl(st.plant,'i').map(([o,i])=>`<tr><td class="it">${esc(o.i)}</td><td class="l">${esc(o.p)}</td><td>${inp('plant',i,'rate',1)}</td><td>${inp('plant',i,'prod',1)}</td><td>${inp('plant',i,'min',1)}</td><td>${inp('plant',i,'mob',1)}</td><td><button class="x" data-a="delplant:${i}">${armed==='pl'+i?'Tap again':'×'}</button></td></tr>`).join('')}</tbody></table></div>${plantForm()}`;
- return `<h2>Price Book</h2><p class="mut">Change a rate once and every BOQ, schedule and rate analysis updates.</p><div class="sub">${tabs.map(([k,t])=>`<button class="b ${k===dbtab?'on':''}" data-a="dbt:${k}">${t}</button>`).join('')}</div>${b}`}
+ return `<h2>Price Book</h2><p class="mut">Change a rate once and every BOQ, schedule and rate analysis updates.</p><p><button class="b" data-ob="open">Guided price book setup</button></p><div class="sub">${tabs.map(([k,t])=>`<button class="b ${k===dbtab?'on':''}" data-a="dbt:${k}">${t}</button>`).join('')}</div>${b}`}
 let imp=null,done=null;
 const tok=s=>String(s).toLowerCase().replace(/[—–-]/g,' ').match(/[a-z]+|\d+(?:[.:]\d+)*/g)||[];
 const STOP=new Set('provide supply and lay fix fixing the of in to with for on as per all including include complete any at by a an from them it be'.split(' '));
@@ -379,7 +379,7 @@ const V={dash:vDash,boq:vBoq,rate:vRate,mat:vMat,lab:vLab,db:vDb},NAV=[['home','
 V.cc=vCC;V.home=vHome;{const _d=V.db;V.db=()=>(dbtab==='mats'?giftNote():'')+_d()}V.sub=()=>vSub(false);V.admin=()=>vAdmin();const NAVX=()=>NAV.concat(tut?[['tut','Tutorial']]:[],[['sub','Subscription']],isAdmin?[['admin','Admin']]:[]);
 function render(){if(!st){sub=null;isAdmin=false;tourEnd();obEnd();return renderAuth()}recat();if(!access().ok)return renderLock();$('#nav').innerHTML=NAVX().map(([k,t])=>`<button class="${k===view?'on':''}" data-a="v:${k}">${t}</button>`).join('');
  $('#ph').innerHTML=`<select data-f="proj" style="max-width:180px">${st.projects.map(p=>`<option value="${p.id}" ${p.id===st.cur?'selected':''}>${esc(p.name)}</option>`).join('')}</select> <button class="b p" data-a="export">Export Excel</button> <button class="b" data-tour="start">? Tour</button> ${badge()} <button class="b" id="inst" style="${dip?'':'display:none'}">Download / Install</button> <span id="sync" class="mut" style="font-size:12px"></span> <button class="b" data-a="signout" title="${esc(user?user.email:'')}">Sign out</button>`;setSync(canSync?(syncS||'saved'):'off');
- $('#m').innerHTML=bcBanner()+(V[view]||V.dash)()+foot()}
+ $('#m').innerHTML=bcBanner()+obRemind()+(V[view]||V.dash)()+foot()}
 function toast(t){const e=$('#toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',2600)}
 async function exportX(){if(!window.XLSX)return toast('Excel library did not load');const p=P(),R=rows(p),T=sum(R),A=matAgg(p),u=XLSX.utils,wb=u.book_new();
  u.book_append_sheet(wb,u.aoa_to_sheet([['#','Work item','Qty','Unit','Material','Labour','Days','Plant','Direct','Wastage','Overhead','Profit','Total'],...R.map(({l,c},k)=>[k+1,l.i+(l.d?' - '+l.d:''),l.q,unitOf(l.i),c.mat,c.lab,c.days,c.pl,c.dir,c.w,c.o,c.p,c.tot]),['','TOTAL','','',T.mat,T.lab,T.days,T.pl,T.dir,T.w,T.o,T.p,T.tot]]),'Price Analysis');
@@ -397,7 +397,7 @@ function act(a,x){const p=P();if(!['delmat','delitem','delplant','dellab','dp','
  else if(a==='rmc'){const c=curCats[+x];p.lines=p.lines.filter(l=>(st.icat[l.i]||'OTHER')!==c)}
  else if(a==='dup'){const l=p.lines.find(o=>o.id===+x);if(l){p.lines.splice(p.lines.indexOf(l)+1,0,{id:st.nid++,i:l.i,q:0,d:''});toast('Duplicated. Add its own description and quantity')}}
  else if(a==='rm')p.lines=p.lines.filter(l=>l.id!==+x);
- else if(a==='np'){const id=st.nid++;st.projects.push({id,name:'Project '+(st.projects.length+1),s:{...D.settings},lines:[]});st.cur=id;view='boq'}
+ else if(a==='np'){const id=st.nid++;st.projects.push({id,name:'Project '+(st.projects.length+1),s:{...D.settings,...Object.fromEntries(Object.entries(st.def||{}).filter(([k])=>k!=='cont'&&k!=='vat'))},boq:Object.fromEntries(Object.entries(st.def||{}).filter(([k])=>k==='cont'||k==='vat')),lines:[]});st.cur=id;view='boq'}
  else if(a==='dp'){if(st.projects.length<2)return toast('Keep at least one project');if(armed!=='p'+x){armed='p'+x;render();return}st.projects=st.projects.filter(q=>q.id!==+x);st.cur=st.projects[0].id;armed=''}
  else if(a==='reset'){if(armed!=='reset'){armed='reset';render();return}st=seed();st.lv=0;merge();armed=''}
  else if(a==='dbt'){dbtab=x;q=''}
@@ -613,26 +613,55 @@ document.addEventListener('click',e=>{const g=document.getElementById('sg'),p=e.
  if(g&&!e.target.closest('#ni')&&!e.target.closest('#sg'))g.style.display='none'});
 
 /* ===== FIRST-LOGIN SETUP: tutorial video, then price book ===== */
-const OB_MATS=['Cement','Sharp Sand','Coarse Aggregate','9-inch Block','6-inch Block','Reinforcement Steel','Longspan Roofing Sheet','Floor Tile','Emulsion Paint','Electrical Cable'];
 const videoSeen=()=>{if(st.ob&&st.ob.tv===tut.url)return true;try{return localStorage.getItem(tutKey())===tut.url}catch(e){return false}};
 function obEnd(){const e=document.getElementById('ob');if(!e)return;e.remove();[...document.body.children].forEach(c=>c.inert=false);document.documentElement.style.overflow=''}
 function startOnboarding(){obEnd();if(!st||!access().ok)return;
  if(tut&&tut.url&&!videoSeen())return obShow('video');
- if(!(st.ob&&st.ob.pb))return obShow('prices');
+ if(!(st.ob&&st.ob.pb===2))return obShow('prices');
  maybeTour()}
+const OB_STEPS=[['mats','Material rates','What you pay your suppliers.'],['lab','Labour','Crew cost per day and how much each crew does in a day.'],['plant','Plant','Hire rates, daily output and mobilisation.'],['allow','Preliminaries & allowances','Site costs, provisional sums and PC sums.'],['rec','Mix & consumption','How much of each material goes into one unit of work.'],['as','Assumptions','Your percentages and project duration.']];
+let obStep=0;
+const obNum=(key,v,label)=>`<div style="flex:1;min-width:0"><label>${label}</label><input type="number" step="any" min="0" inputmode="decimal" data-obk="${key}" value="${v}" style="width:100%"></div>`;
+const obRow=(name,fields,note)=>`<div data-obr="${esc((name+' '+(note||'')).toLowerCase())}" style="padding:8px 0;border-bottom:1px solid var(--bd)"><b style="font-size:13.5px">${esc(name)}</b>${note?` <small class="mut">${esc(note)}</small>`:''}<div style="display:flex;gap:8px;margin-top:4px;align-items:flex-end">${fields}</div></div>`;
+function obGroups(list){const g={};list.forEach(([c,h])=>(g[c||'OTHER']??=[]).push(h));return Object.entries(g).map(([c,h],k)=>`<details ${k?'':'open'} style="margin-bottom:6px"><summary style="cursor:pointer;padding:10px 0;font-weight:700">${esc(c)} <small class="mut">(${h.length})</small></summary>${h.join('')}</details>`).join('')||'<p class="mut">Nothing to set here.</p>'}
+function obBody(id){const p=P();
+ if(id==='mats')return obGroups(st.mats.map((m,k)=>[m,k]).filter(([m])=>m.n!=='Allowance (₦)').map(([m,k])=>[m.c,obRow(m.n,obNum(`mats:${k}:r`,m.r,'₦ per '+esc(m.u)))]));
+ if(id==='lab')return obGroups(st.lab.map((o,k)=>[catOf(o.i),obRow(o.i,obNum(`lab:${k}:cost`,o.cost,'Crew ₦/day')+obNum(`lab:${k}:prod`,o.prod,'Output/day ('+esc(unitOf(o.i))+')'),o.crew)]));
+ if(id==='plant')return obGroups(st.plant.map((o,k)=>[catOf(o.i),obRow(o.i,obNum(`plant:${k}:rate`,o.rate,'₦/day')+obNum(`plant:${k}:prod`,o.prod,'Output/day')+obNum(`plant:${k}:mob`,o.mob||0,'Mobilisation ₦'),o.p)]));
+ if(id==='allow')return obGroups(allowRows().filter(r=>r.own?r.u!=='₦':r.k>=0&&r.u!=='₦').map(r=>[r.cat,obRow(r.n,r.own?obNum(`allow:${r.k}:r`,r.own.r,'₦ per '+esc(r.u)):obNum(`comp:${r.k}:q`,st.comp[r.k].q,'₦ per '+esc(r.u)),r.own?r.h:'')]));
+ if(id==='rec')return obGroups(st.comp.map((c,k)=>[c,k]).filter(([c])=>c.m!=='Allowance (₦)').map(([c,k])=>[catOf(c.i),obRow(c.i,obNum(`comp:${k}:q`,c.q,esc(c.m)+' ('+esc(c.ru)+') per '+esc(unitOf(c.i))))]));
+ const B=BX(p);return `<p class="mut">Applies to <b>${esc(p.name)}</b>. Changes also become the default for new projects.</p>${[['as:waste','Wastage %',p.s.waste],['as:oh','Overhead %',p.s.oh],['as:profit','Profit %',p.s.profit],['bq:cont','Contingency %',B.cont],['bq:vat','VAT %',B.vat]].map(([k,t,v])=>`<div style="display:flex;margin-bottom:8px">${obNum(k,v,t)}</div>`).join('')}<label>Project duration</label><select data-obk="dur" style="width:100%">${durSelect(p).replace(/^<select[^>]*>|<\/select>$/g,'')}</select>`}
 function obShow(step){obEnd();const e=document.createElement('div');e.id='ob';e.setAttribute('role','dialog');e.setAttribute('aria-modal','true');
  e.style.cssText='position:fixed;inset:0;z-index:2147483000;overflow:auto;background:rgba(0,0,0,.75);padding:12px 10px calc(12px + env(safe-area-inset-bottom,0px))';
- const two=tut&&tut.url,label=two?`Step ${step==='video'?1:2} of 2`:'Getting started';
- const body=step==='video'?`<h2 style="margin:6px 0">Watch this first</h2><p class="mut" style="margin-top:0">A short video on how to use QS Assistant. You can watch it again under the Tutorial tab.</p>${tutPlayer()}<div class="row" style="margin-top:14px;justify-content:space-between"><div style="flex:none"><button class="lnk" data-ob="skipvideo" style="min-height:44px">Skip video</button></div><div style="flex:none"><button class="b p" data-ob="watched" style="min-height:44px">Continue</button></div></div>`
- :`<h2 style="margin:6px 0">Set up your price book</h2><p class="mut" style="margin-top:0">Your estimates are only as accurate as your rates. Check these main materials against your supplier's prices. You can change any rate later in Price Book.</p>${OB_MATS.map(n=>{const k=st.mats.findIndex(m=>m.n===n);if(k<0)return'';const m=st.mats[k];return `<div style="margin-bottom:8px"><label>${esc(m.n)} (₦ per ${esc(m.u)})</label><input type="number" step="any" min="0" inputmode="decimal" data-obm="${k}" value="${m.r}" style="width:100%"></div>`}).join('')}<div style="display:flex;flex-direction:column;gap:8px;margin-top:14px"><button class="b p" data-ob="save" style="min-height:44px">Save my rates</button><button class="b" data-ob="full" style="min-height:44px">Save and open the full Price Book</button><button class="lnk" data-ob="later" style="min-height:44px">Skip for now</button></div>`;
- e.innerHTML=`<div class="card" style="box-sizing:border-box;width:100%;max-width:640px;margin:0 auto;border:3px solid var(--gold);border-radius:16px;padding:18px"><div class="row" style="justify-content:space-between;align-items:center"><div style="flex:none"><b>${label}</b></div><div style="flex:none"><button class="lnk" data-a="signout">Sign out</button></div></div>${body}</div>`;
+ let body='',foot='',label='Getting started';
+ const btn=(a,t,c)=>`<button class="${c}" data-ob="${a}" style="min-height:44px">${t}</button>`;
+ if(step==='video'){label='Welcome';body=`<h2 style="margin:6px 0">Watch this first</h2><p class="mut" style="margin-top:0">A short video on how to use QS Assistant. You can watch it again under the Tutorial tab.</p>${tutPlayer()}`;foot=btn('skipvideo','Skip video','lnk')+'<span style="flex:1"></span>'+btn('watched','Continue','b p')}
+ else if(step==='warn'){label='Before you skip';body=`<h2 style="margin:6px 0">Update your price book first</h2><div class="warn">The rates, labour outputs, preliminaries and percentages in the app are general defaults. If you price without updating them, your bill may not reflect your project's location, suppliers and site conditions. You could under-price and lose money, or over-price and lose the job.</div>`;foot=btn('resume','Update my price book','b p')+'<span style="flex:1"></span>'+btn('skipanyway','Skip anyway','lnk')}
+ else{const[id,t,x]=OB_STEPS[obStep],last=obStep===OB_STEPS.length-1;label=`Price book: ${obStep+1} of ${OB_STEPS.length}`;
+  body=`<h2 style="margin:6px 0">${t}</h2><p class="mut" style="margin-top:0">${x} Change what differs from your own figures. Edits save as you go.</p>${id==='as'?'':'<input data-obs placeholder="Search this list" aria-label="Search this list" style="width:100%;margin-bottom:8px">'}${obBody(id)}`;
+  foot=(obStep?btn('back','Back','b'):'')+btn('skip','Skip setup','lnk')+'<span style="flex:1"></span>'+btn(last?'finish':'next',last?'Finish':'Next','b p')}
+ e.innerHTML=`<div class="card" style="box-sizing:border-box;width:100%;max-width:640px;margin:0 auto;border:3px solid var(--gold);border-radius:16px;padding:18px;overflow:visible"><div style="display:flex;justify-content:space-between"><b>${label}</b><button class="lnk" data-a="signout">Sign out</button></div>${body}<div style="position:sticky;bottom:-12px;background:var(--card);display:flex;gap:10px;align-items:center;padding:12px 0 4px;margin-top:10px">${foot}</div></div>`;
  document.body.appendChild(e);[...document.body.children].forEach(c=>{if(c!==e)c.inert=true});document.documentElement.style.overflow='hidden'}
+document.addEventListener('input',ev=>{if(!ev.target.matches('#ob [data-obs]'))return;const f=ev.target.value.trim().toLowerCase();
+ document.querySelectorAll('#ob details').forEach((d,k)=>{let n=0;const head=d.querySelector('summary').textContent.toLowerCase().includes(f);d.querySelectorAll('[data-obr]').forEach(r=>{const hit=!f||head||r.textContent.toLowerCase().includes(f);r.style.display=hit?'':'none';if(hit)n++});d.style.display=n?'':'none';d.open=f?n>0:k===0})});
+document.addEventListener('change',ev=>{const t=ev.target;if(!t.matches('#ob [data-obk]'))return;const[k,a,f]=t.dataset.obk.split(':'),p=P(),v=Math.max(0,+t.value||0);
+ if(k==='dur')setDur(p,v);
+ else if(t.value==='')return;
+ else if(k==='as'){p.s[a]=v;(st.def??={})[a]=v}
+ else if(k==='bq'){(p.boq??={})[a]=v;(st.def??={})[a]=v}
+ else st[k][+a][f]=v;
+ save()});
+function obDone(skipped){st.ob.pb=2;if(skipped)st.ob.skip=1;else delete st.ob.skip;save();obEnd();view='home';render();toast(skipped?'Remember to update your Price Book before pricing':'Price book set up');maybeTour()}
 document.addEventListener('click',ev=>{const b=ev.target.closest('[data-ob]');if(!b)return;const a=b.dataset.ob;st.ob??={};
- if(a==='watched'||a==='skipvideo'){st.ob.tv=tut.url;try{localStorage.setItem(tutKey(),tut.url)}catch(e){}save();obEnd();startOnboarding();return}
- if(a==='save'||a==='full')document.querySelectorAll('#ob [data-obm]').forEach(i=>{const m=st.mats[+i.dataset.obm],v=+i.value;if(m&&i.value!==''&&v>=0)m.r=v});
- st.ob.pb=1;save();obEnd();
- if(a==='full'){view='db';dbtab='mats';scrollTo(0,0);render();return}
- view='home';render();if(a==='save')toast('Price book saved');maybeTour()});
+ if(a==='watched'||a==='skipvideo'){st.ob.tv=tut.url;try{localStorage.setItem(tutKey(),tut.url)}catch(e){}save();obEnd();startOnboarding()}
+ else if(a==='open'){obStep=0;obShow('prices')}
+ else if(a==='next'){obStep++;obShow('prices')}
+ else if(a==='back'){obStep--;obShow('prices')}
+ else if(a==='skip')obShow('warn');
+ else if(a==='resume')obShow('prices');
+ else if(a==='skipanyway')obDone(true);
+ else if(a==='finish')obDone(false)});
+const obRemind=()=>st.ob&&st.ob.skip&&(view==='boq'||view==='bill')?'<div class="warn">Your price book has not been updated, so this bill may not reflect your project. <button class="lnk" data-ob="open">Update price book</button></div>':'';
 
 /* ===== PROJECT DURATION (drives per-month items) ===== */
 const isMonthly=i=>/^months?$/i.test(String(unitOf(i)||'').trim());
