@@ -112,7 +112,7 @@ let curCats=[];
 function grp(R){const g={};R.forEach((r,k)=>{const c=st.icat[r.l.i]||'OTHER';(g[c]??=[]).push([r,k])});
  curCats=Object.keys(g).sort((a,b)=>{const x=ORD.indexOf(a),y=ORD.indexOf(b);return(x<0?99:x)-(y<0?99:y)});
  return curCats.map((c,ci)=>{const rs=g[c],t=rs.reduce((a,[r])=>a+r.c.tot,0);
- return `<tr class="gh"><td></td><td class="it"><b>${esc(c)}</b> <small class="mut">(${rs.length})</small></td><td colspan="7"></td><td><b>${M(t)}</b></td><td><button class="x" title="Remove this whole section" data-a="rmc:${ci}">×</button></td></tr>`+rs.map(([{l,c},k])=>`<tr class="${l.q?'':'z'}"><td>${k+1}</td><td class="it">${esc(l.i)}<br><input data-f="ld:${l.id}" value="${esc(l.d||'')}" placeholder="Add description, e.g. in columns, 1st floor" style="font-size:12.5px;margin-top:3px"></td><td><input type="number" step="any" data-f="q:${l.id}" value="${l.q}"></td><td>${esc(unitOf(l.i))}</td><td>${M(c.mat)}</td><td>${M(c.lab)}</td><td>${N(c.days,1)}</td><td>${M(c.pl)}</td><td>${M(c.dir)}</td><td>${M(c.tot)}</td><td style="white-space:nowrap"><button class="x" title="Duplicate this item for another location" data-a="dup:${l.id}">⧉</button><button class="x" data-a="rm:${l.id}">×</button></td></tr>`).join('')}).join('')}
+ return `<tr class="gh"><td></td><td class="it"><b>${esc(c)}</b> <small class="mut">(${rs.length})</small></td><td colspan="7"></td><td><b>${M(t)}</b></td><td><button class="x" title="Remove this whole section" data-a="rmc:${ci}">×</button></td></tr>`+rs.map(([{l,c},k])=>`<tr class="${l.q?'':'z'}"><td>${k+1}</td><td class="it">${esc(l.i)}<br><input data-f="ld:${l.id}" value="${esc(l.d||'')}" placeholder="Add description, e.g. in columns, 1st floor" style="font-size:12.5px;margin-top:3px"></td><td><input type="number" step="any" data-f="q:${l.id}" value="${l.q}">${durNote(l)}</td><td>${esc(unitOf(l.i))}</td><td>${M(c.mat)}</td><td>${M(c.lab)}</td><td>${N(c.days,1)}</td><td>${M(c.pl)}</td><td>${M(c.dir)}</td><td>${M(c.tot)}</td><td style="white-space:nowrap"><button class="x" title="Duplicate this item for another location" data-a="dup:${l.id}">⧉</button><button class="x" data-a="rm:${l.id}">×</button></td></tr>`).join('')}).join('')}
 let sb=null,user=null,canSync=false,saveT=null,syncS='',loading=false,loadErr='',recovering=false,authMode='in',authMsg='',authOk=false,authEmail='',unver=false;
 const save=()=>{try{if(user)localStorage.setItem(KEY+':'+user.id,JSON.stringify(st))}catch(e){}if(sb&&user&&canSync){clearTimeout(saveT);setSync('saving');saveT=setTimeout(push,700)}};
 function setSync(s){syncS=s;const e=document.getElementById('sync');if(e)e.textContent=({saving:'Saving…',saved:'Saved ✓',err:'Not saved, retrying…',off:'Offline: saved on this device only'})[s]||''}
@@ -154,7 +154,7 @@ function vDash(){const p=P(),R=rows(p),T=sum(R),mu=T.w+T.o+T.p,pc=x=>T.tot?x/T.t
  <div class="card"><div class="row"><div><button class="b" data-a="np">+ New project</button></div><div><button class="b" data-a="dp:${p.id}">${armed==='p'+p.id?'Tap again to delete':'Delete this project'}</button></div><div><button class="b" data-a="reset">${armed==='reset'?'Tap again to confirm reset':'Reset price book & sample data'}</button></div></div>
  <p class="mut" style="margin:10px 0 0;font-size:12.5px">Data is saved in this browser. All rates, consumptions and productivities are editable starting assumptions: verify against specifications, quotations and site conditions.</p></div>`}
 function vBoq(){const p=P(),R0=rows(p),R=R0.filter(x=>(!bvCat||catOf(x.l.i)===bvCat)&&(!bq||(x.l.i+' '+(x.l.d||'')).toLowerCase().includes(bq.toLowerCase()))),T=sum(R),s=p.s,fl2=!!(bvCat||bq);
- return `<h2>Price Analysis</h2><div class="card"><div class="row">${[['waste','Wastage %'],['oh','Overhead %'],['profit','Profit %']].map(([k,t])=>`<div><label>${t}</label><input type="number" step="any" data-f="set:${k}" value="${s[k]}"></div>`).join('')}</div></div>
+ return `<h2>Price Analysis</h2><div class="card"><div class="row">${[['waste','Wastage %'],['oh','Overhead %'],['profit','Profit %']].map(([k,t])=>`<div><label>${t}</label><input type="number" step="any" data-f="set:${k}" value="${s[k]}"></div>`).join('')}<div><label>Project duration</label>${durSelect(p)}</div></div></div>
  <div class="card"><div class="row"><div><label>Trade section</label><select data-f="cat:b" style="width:100%">${catOpts(bCat)}</select></div><div class="grow" style="position:relative"><label>Add work item (tap, then search or pick)</label><input id="ni" autocomplete="off" style="width:100%" placeholder="e.g. Concrete 1:2:4"><div id="sg" style="display:none"></div></div><div class="grow"><label>Description / location (optional)</label><input id="nd" style="width:100%" placeholder="e.g. in columns, ground floor slab"></div><div><label>Quantity</label><input id="nq" type="number" step="any" style="width:100%"></div><div><button class="b p" data-a="add">Add item</button></div></div></div>
 
  <div class="card"><h3>Pre-listed work items</h3><div class="row"><div><button class="b p" data-a="tplall">Load all ${st.items.length} work items (qty 0)</button></div><div class="grow"><label>Or add one trade section</label><select id="lc" style="width:100%">${[...new Set(st.items.map(i=>st.icat[i]||'OTHER'))].sort((a,b)=>(ORD.indexOf(a)+1||99)-(ORD.indexOf(b)+1||99)).map(c=>`<option>${esc(c)}</option>`).join('')}</select></div><div><button class="b" data-a="tplc">Add section</button></div><div><button class="b" data-a="rmz">Remove items with qty 0 (${p.lines.filter(l=>!l.q).length})</button></div></div><small class="mut">Load the full list, enter quantities only for work you are doing, then remove the rest with the × buttons or in one click. Every total, schedule and the Excel export recalculate from what remains.</small></div>
@@ -322,7 +322,7 @@ async function ccExport(){if(!window.XLSX)return toast('Excel library did not lo
  A('Procurement',[['Material','Qty','Unit','Cost','Needed for','Need by','Lead (wks)','Order by','Status','Alert'],...m.P2.map(o=>[o.m,o.q,o.u,o.cost,o.k,ccd(o.need),o.lead,ccd(o.ob),o.sts,o.al])]);
  const buf=XLSX.write(wb,{bookType:'xlsx',type:'array'});await saveBlob((p.name.replace(/[^\w\- ]+/g,'').trim()||'project')+' - CostCommand 360.xlsx',new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}))}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-cca]');if(!b)return;const[a,x]=b.dataset.cca.split(':'),c=ccGet(P());
- if(a==='tab')ccTab=x;else if(a==='vadd'){c.vr.push({ref:'V'+String(c.vr.length+1).padStart(2,'0'),d:'',ty:'Addition',v:0,co:0,tw:0,s:'Proposed'});save()}else if(a==='vdel'){c.vr.splice(+x,1);save()}else if(a==='alf'){alF=x;render()}else if(a==='aladdi'){const n=st.items[+x];if(!n)return;P().lines.push({id:st.nid++,i:n,q:1,d:''});save();toast('Added to your BOQ. Set the quantity under Price Analysis')}else if(a==='aladd'){const A=st.allow[+x];if(!A)return;P().lines.push({id:st.nid++,i:A.n,q:1,d:''});save();toast('Added to your BOQ. Set the quantity under Price Analysis')}
+ if(a==='tab')ccTab=x;else if(a==='vadd'){c.vr.push({ref:'V'+String(c.vr.length+1).padStart(2,'0'),d:'',ty:'Addition',v:0,co:0,tw:0,s:'Proposed'});save()}else if(a==='vdel'){c.vr.splice(+x,1);save()}else if(a==='alf'){alF=x;render()}else if(a==='aladdi'){const n=st.items[+x];if(n)addAllow(n);return}else if(a==='aladd'){const A=st.allow[+x];if(A)addAllow(A.n);return}
  else if(a==='alnew'){const n=($('#alN').value||'').trim(),u=($('#alU').value||'').trim()||'sum';if(!n)return toast('Enter a name');if(st.items.includes(n))return toast('That name already exists');st.allow.push({n,u,g:$('#alG').value,h:'Custom',r:+$('#alR').value||0});allowSync();save()}
  else if(a==='aldel'){const A=st.allow[+x];if(!A)return;if(st.projects.some(pr=>pr.lines.some(l=>l.i===A.n)))return toast('Remove it from your BOQ first');st.allow.splice(+x,1);st.items=st.items.filter(t=>t!==A.n);delete st.icat[A.n];delete st.units[A.n];save()}
  else if(a==='dbgo'){view='db';dbtab=x;scrollTo(0,0)}
@@ -364,20 +364,20 @@ function allowTab(){const f=q.trim().toLowerCase(),all=allowRows(),L0=all.filter
  n0=(st.allow||[]).filter(a=>!(+a.r)).length,cnt=g=>L0.filter(r=>r.g===g).length,
  chip=(k,t,n)=>`<button class="b ${alF===k?'on':''}" data-cca="alf:${k}">${t} (${n})</button>`;
  const tr=r=>{const rate=r.own?inp('allow',r.k,'r',1):r.u==='₦'?'<small class="mut">Enter the amount as the BOQ quantity</small>':r.k>=0?inp('comp',r.k,'q',1):'<small class="mut">Built up in Recipes</small>';
-  const basis=r.own?(r.h||''):'Library item';
+  let basis=r.own?(r.h||''):'Library item';const d=P().dur,mr1=r.own?+r.own.r:r.k>=0?+st.comp[r.k].q:0;if(isMonthly(r.n)&&d)basis+=` · ${d} month(s)${mr1?' = '+M(mr1*d):''}`;
   const btn=r.own?`<button class="b" data-cca="aladd:${r.k}">Add to BOQ</button>${r.h==='Custom'?` <button class="x" data-cca="aldel:${r.k}">×</button>`:''}`:`<button class="b" data-cca="aladdi:${r.x}">Add to BOQ</button>`;
   return `<tr><td class="it">${esc(r.n)}</td><td>${esc(r.u)}</td><td>${rate}</td><td class="l"><small class="mut">${esc(basis)}</small></td><td style="white-space:nowrap">${btn}</td></tr>`};
  const table=L=>`<div class="tw"><table><thead><tr><th class="l">Item</th><th>Unit</th><th>Rate (₦)</th><th class="l">Basis</th><th></th></tr></thead><tbody>${L}</tbody></table></div>`;
  const body=Object.keys(T).filter(g=>alF==='all'||alF===g).map(g=>{const L=L0.filter(r=>r.g===g);if(!L.length)return'';
   let rows='';if(g==='oth'){[...new Set(L.map(r=>r.cat))].forEach(c=>{rows+=`<tr><td class="it" colspan="5"><b>${esc(c)}</b></td></tr>`+L.filter(r=>r.cat===c).map(tr).join('')})}else rows=L.map(tr).join('');
   return `<h3 style="margin:14px 0 6px">${T[g][1]}</h3>${table(rows)}`}).join('')||'<div class="card"><p class="mut">No items match. Clear the search or pick another section.</p></div>';
- return `<div class="card"><p class="mut" style="margin:0 0 10px;font-size:13px">All items priced by sum or allowance, in one place. Your own allowances are added to the BOQ at exactly the amount you enter. <b>Library items</b> still get your wastage, overhead and profit, as before.</p><div class="row"><div class="grow"><label>Find an item</label><input style="width:100%" data-f="q" value="${esc(q)}" placeholder="Type to filter, then press Enter"></div></div>${n0?`<small class="mut">${n0} of your allowances still have no rate</small>`:''}</div>`+
+ return `<div class="card"><p class="mut" style="margin:0 0 10px;font-size:13px">All items priced by sum or allowance, in one place. Your own allowances are added to the BOQ at exactly the amount you enter. <b>Library items</b> still get your wastage, overhead and profit, as before.</p><div style="margin-bottom:10px"><label>Project duration for <b>${esc(P().name)}</b></label>${durSelect(P())}<small class="mut">Per-month items are calculated over this period. You can still change the months on any single line in Price Analysis.</small></div><div class="row"><div class="grow"><label>Find an item</label><input style="width:100%" data-f="q" value="${esc(q)}" placeholder="Type to filter, then press Enter"></div></div>${n0?`<small class="mut">${n0} of your allowances still have no rate</small>`:''}</div>`+
  `<div class="sub">${chip('all','All',L0.length)}${Object.keys(T).map(g=>chip(g,T[g][0],cnt(g))).join('')}</div>`+body+
  `<div class="card" style="margin-top:14px"><h3>Add your own allowance</h3><div class="row"><div class="grow"><label>Name</label><input id="alN" style="width:100%"></div><div><label>Unit</label><input id="alU" style="width:100%" placeholder="sum"></div><div><label>Group</label><select id="alG" style="width:100%"><option value="PRELIMINARIES">Preliminaries</option><option value="PROVISIONAL SUMS & ALLOWANCES">Provisional sums &amp; allowances</option></select></div><div><label>Rate (₦)</label><input id="alR" type="number" step="any" style="width:100%"></div><div><button class="b p" data-cca="alnew">Add</button></div></div></div>`}
 IC.allow='<path d="M9 4h6a1 1 0 011 1v1H8V5a1 1 0 011-1zM6 6h12v15H6zM9 13l2 2 4-4"/>';
 const V={dash:vDash,boq:vBoq,rate:vRate,mat:vMat,lab:vLab,db:vDb},NAV=[['home','Home'],['dash','Dashboard'],['boq','Price Analysis'],['bill','BOQ'],['cc','Project Control'],['rate','Rate Analysis'],['mat','Materials'],['lab','Labour'],['db','Price Book']];
 V.cc=vCC;V.home=vHome;{const _d=V.db;V.db=()=>(dbtab==='mats'?giftNote():'')+_d()}V.sub=()=>vSub(false);V.admin=()=>vAdmin();const NAVX=()=>NAV.concat(tut?[['tut','Tutorial']]:[],[['sub','Subscription']],isAdmin?[['admin','Admin']]:[]);
-function render(){if(!st){sub=null;isAdmin=false;tourEnd();return renderAuth()}recat();if(!access().ok)return renderLock();$('#nav').innerHTML=NAVX().map(([k,t])=>`<button class="${k===view?'on':''}" data-a="v:${k}">${t}</button>`).join('');
+function render(){if(!st){sub=null;isAdmin=false;tourEnd();obEnd();return renderAuth()}recat();if(!access().ok)return renderLock();$('#nav').innerHTML=NAVX().map(([k,t])=>`<button class="${k===view?'on':''}" data-a="v:${k}">${t}</button>`).join('');
  $('#ph').innerHTML=`<select data-f="proj" style="max-width:180px">${st.projects.map(p=>`<option value="${p.id}" ${p.id===st.cur?'selected':''}>${esc(p.name)}</option>`).join('')}</select> <button class="b p" data-a="export">Export Excel</button> <button class="b" data-tour="start">? Tour</button> ${badge()} <button class="b" id="inst" style="${dip?'':'display:none'}">Download / Install</button> <span id="sync" class="mut" style="font-size:12px"></span> <button class="b" data-a="signout" title="${esc(user?user.email:'')}">Sign out</button>`;setSync(canSync?(syncS||'saved'):'off');
  $('#m').innerHTML=bcBanner()+(V[view]||V.dash)()+foot()}
 function toast(t){const e=$('#toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',2600)}
@@ -389,7 +389,8 @@ async function exportX(){if(!window.XLSX)return toast('Excel library did not loa
  await saveBlob((p.name.replace(/[^\w\- ]+/g,'').trim()||'estimate')+'.xlsx',new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}))}
 function act(a,x){const p=P();if(!['delmat','delitem','delplant','dellab','dp','reset'].includes(a))armed='';
  if(a==='v'){view=x;scrollTo(0,0)}
- else if(a==='add'){const i=$('#ni').value.trim(),n=+$('#nq').value;if(!st.items.includes(i))return toast('Pick an item from the list');if(!n)return toast('Enter a quantity');p.lines.push({id:st.nid++,i,q:n,d:(($('#nd')||{}).value||'').trim()})}
+ else if(a==='add'){const i=$('#ni').value.trim();let n=+$('#nq').value;if(!st.items.includes(i))return toast('Pick an item from the list');const m=isMonthly(i),auto=m&&!n&&p.dur;if(auto)n=p.dur;if(!n)return toast(m?'Choose the project duration or enter the number of months':'Enter a quantity');p.lines.push({id:st.nid++,i,q:n,d:(($('#nd')||{}).value||'').trim(),...(auto?{auto:1}:m?{own:1}:{})})}
+ else if(a==='usedur'){const l=p.lines.find(o=>o.id===+x);if(l&&p.dur){delete l.own;l.auto=1;l.q=p.dur}}
  else if(a==='tplall'){const hv=new Set(p.lines.map(l=>l.i));let n=0;st.items.forEach(i=>{if(!hv.has(i)){p.lines.push({id:st.nid++,i,q:0});n++}});toast(n+' items added at qty 0')}
  else if(a==='tplc'){const c=$('#lc').value,hv=new Set(p.lines.map(l=>l.i));let n=0;st.items.forEach(i=>{if((st.icat[i]||'OTHER')===c&&!hv.has(i)){p.lines.push({id:st.nid++,i,q:0});n++}});toast(n+' items added')}
  else if(a==='rmz'){const n=p.lines.length;p.lines=p.lines.filter(l=>l.q>0);toast((n-p.lines.length)+' unused items removed')}
@@ -405,7 +406,7 @@ function act(a,x){const p=P();if(!['delmat','delitem','delplant','dellab','dp','
  else if(a==='delres')st.comp.splice(+x,1);
  else if(a==='addrec'){const n=$('#ri').value.trim(),u=$('#ru').value.trim();if(!n||!u||st.items.includes(n))return toast('Enter a new name and a unit');st.items.push(n);st.units[n]=u;st.icat[n]=($('#rc').value.trim()||'CUSTOM').toUpperCase();st.lab.push({i:n,crew:'Crew',cost:0,prod:1,u:u+'/day'});recItem=n;recCat=st.icat[n]}
  else if(a==='tpl'){dl('boq-template.csv','Description,Quantity\n'+st.items.slice(0,6).map(i=>'"'+i+'",10').join('\n'));return}
- else if(a==='impgo'){const ok=imp.rows.filter(r=>r.i);if(!ok.length)return toast('Match at least one line');if(imp.mode==='rep')p.lines=[];ok.forEach(r=>p.lines.push({id:st.nid++,i:r.i,q:r.q,d:r.d!==r.i?r.d:''}));done={n:ok.length,skip:imp.rows.filter(r=>!r.i).map(r=>r.d)};toast(ok.length+' items imported');imp=null}
+ else if(a==='impgo'){const ok=imp.rows.filter(r=>r.i);if(!ok.length)return toast('Match at least one line');if(imp.mode==='rep')p.lines=[];ok.forEach(r=>p.lines.push({id:st.nid++,i:r.i,q:r.q,d:r.d!==r.i?r.d:'',...(isMonthly(r.i)?{own:1}:{})}));done={n:ok.length,skip:imp.rows.filter(r=>!r.i).map(r=>r.d)};toast(ok.length+' items imported');imp=null}
  else if(a==='delmat'){const m=st.mats[+x];if(!m)return;const n=st.comp.filter(c=>c.m===m.n).length;if(n){toast(`"${m.n}" is used in ${n} recipe line(s). Remove it from those recipes first`);return}if(armed!=='m'+x){armed='m'+x;render();return}st.mats.splice(+x,1);armed=''}
  else if(a==='dellab'){if(armed!=='lb'+x){armed='lb'+x;render();return}st.lab.splice(+x,1);armed=''}
  else if(a==='delplant'){if(armed!=='pl'+x){armed='pl'+x;render();return}st.plant.splice(+x,1);armed=''}
@@ -420,7 +421,7 @@ function act(a,x){const p=P();if(!['delmat','delitem','delplant','dellab','dp','
  save();render()}
 function edit(t){const f=t.dataset.f.split(':'),p=P(),v=t.value;
  if(f[0]==='pname')p.name=v;else if(f[0]==='set')p.s[f[1]]=+v||0;
- else if(f[0]==='q')p.lines.find(l=>l.id===+f[1]).q=+v||0;else if(f[0]==='ld')p.lines.find(l=>l.id===+f[1]).d=v.trim();else if(f[0]==='bx'){(p.boq??={})[f[1]]=(f[1]==='cont'||f[1]==='vat')?(+v||0):v}
+ else if(f[0]==='q'){const l=p.lines.find(l=>l.id===+f[1]);l.q=+v||0;if(isMonthly(l.i)){l.own=1;delete l.auto}}else if(f[0]==='dur')setDur(p,+v||0);else if(f[0]==='ld')p.lines.find(l=>l.id===+f[1]).d=v.trim();else if(f[0]==='bx'){(p.boq??={})[f[1]]=(f[1]==='cont'||f[1]==='vat')?(+v||0):v}
  else if(f[0]==='proj')st.cur=+v;else if(f[0]==='cat'){const k=f[1];if(k==='b')bCat=v;else if(k==='v')bvCat=v;else if(k==='l')lCat=v;else if(k==='f')fCat=v;else if(k==='r'){rCat=v;rItem=itemsOf(v)[0]||null}else if(k==='rec'){recCat=v;recItem=itemsOf(v)[0]||null}}else if(f[0]==='bq')bq=v;else if(f[0]==='rItem')rItem=v;else if(f[0]==='rQty')rQty=+v||0;else if(f[0]==='rX')rX=+v||0;
  else if(f[0]==='recItem')recItem=v;else if(f[0]==='imap')imp.rows[+f[1]].i=v;else if(f[0]==='imq')imp.rows[+f[1]].q=+v||0;else if(f[0]==='imode')imp.mode=v;else if(f[0]==='db')st[f[1]][+f[2]][f[3]]=t.dataset.n?(+v||0):v;
  save();render()}
@@ -475,7 +476,7 @@ async function loadData(){if(!sb||!user)return;loading=true;loadErr='';render();
  else{canSync=true;if(remote&&remote.mats)st=remote;else{let old=null;try{old=JSON.parse(localStorage.getItem(KEY))}catch(e){}st=(old&&old.mats)?old:seed();isNew=true}}
  const before=JSON.stringify([st.lv,st.cv]);merge();recat();const gf=rateGift()|allowSync();
  if(!st.projects||!st.projects.length)st.projects=seed().projects;if(!st.projects.find(p=>p.id===st.cur))st.cur=st.projects[0].id;
- await pre;loading=false;view=tutDue()?'tut':'home';render();if(view!=='tut')maybeTour();if(canSync&&(isNew||gf||before!==JSON.stringify([st.lv,st.cv])))save()}
+ await pre;loading=false;view='home';render();startOnboarding();if(canSync&&(isNew||gf||before!==JSON.stringify([st.lv,st.cv])))save()}
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-a]');if(!b)return;const[a,x]=b.dataset.a.split(':');
  if(a==='am'){authMode=x;authMsg='';unver=false;render()}
  else if(a==='cfgsave'){const u=$('#sbu').value.trim(),k=$('#sbk').value.trim();if(!/^https?:\/\//.test(u)||!k)return toast('Enter the project URL and anon key');try{localStorage.setItem('qs-sb-url',u);localStorage.setItem('qs-sb-key',k)}catch(er){}location.reload()}
@@ -517,7 +518,7 @@ function bcBanner(){const A=access();let h='';if(sub&&!sub.phone&&!isAdmin)h+=`<
  if(A.t==='trial')h+=`<div class="warn">Free trial: ${left(A.left)} left. <button class="lnk" data-a="v:sub">Subscribe</button></div>`;
  const b=bcs[0];let seen='';try{seen=localStorage.getItem('qs-bc-seen')||''}catch(e){}
  if(b&&String(b.id)!==seen)h+=`<div class="okm">📢 ${esc(b.message)} <button class="x" data-a="bcx:${b.id}" style="float:right;color:inherit">×</button></div>`;return h}
-function renderLock(){tourEnd();$('#nav').innerHTML='';$('#ph').innerHTML='';$('#m').innerHTML=vSub(true)+foot()}
+function renderLock(){tourEnd();obEnd();$('#nav').innerHTML='';$('#ph').innerHTML='';$('#m').innerHTML=vSub(true)+foot()}
 function vSub(lock){const A=access(),s=sub||{};
  const stat=A.t==='admin'?'Admin account · full access':A.t==='paid'?`${esc(pn(s.plan))} plan · active until ${fd(s.expires_at)} (${left(A.left)} left)`:A.t==='trial'?`Free trial · ${left(A.left)} remaining`:'No active plan';
  return(lock?`<div class="card" style="text-align:center"><h2>${A.t==='expired'?'Your subscription has expired':A.t==='ended'?'Your free trial has ended':'Subscription required'}</h2><p class="mut" style="margin:0">Choose a plan to unlock QS Assistant. Your projects and data are safe and will be here when you subscribe.</p></div>`:`<h2>Subscription</h2><div class="card"><b>${stat}</b></div><div class="card"><h3>Your phone number</h3><div class="row"><div class="grow"><input id="myph" type="tel" value="${esc(s.phone||'')}" placeholder="08012345678" style="width:100%"></div><div><button class="b p" data-ph="1">Save</button></div></div><p class="mut" style="margin:6px 0 0;font-size:12.5px">Used only so customer service can reach you quickly. It is not verified.</p></div>`)
@@ -610,6 +611,37 @@ document.addEventListener('focusin',e=>{if(e.target.id==='ni')sgShow()});
 document.addEventListener('click',e=>{const g=document.getElementById('sg'),p=e.target.closest('#sg [data-pick]');
  if(p){document.getElementById('ni').value=p.dataset.pick;g.style.display='none';const d=document.getElementById('nd');if(d)d.focus();return}
  if(g&&!e.target.closest('#ni')&&!e.target.closest('#sg'))g.style.display='none'});
+
+/* ===== FIRST-LOGIN SETUP: tutorial video, then price book ===== */
+const OB_MATS=['Cement','Sharp Sand','Coarse Aggregate','9-inch Block','6-inch Block','Reinforcement Steel','Longspan Roofing Sheet','Floor Tile','Emulsion Paint','Electrical Cable'];
+const videoSeen=()=>{if(st.ob&&st.ob.tv===tut.url)return true;try{return localStorage.getItem(tutKey())===tut.url}catch(e){return false}};
+function obEnd(){const e=document.getElementById('ob');if(!e)return;e.remove();[...document.body.children].forEach(c=>c.inert=false);document.documentElement.style.overflow=''}
+function startOnboarding(){obEnd();if(!st||!access().ok)return;
+ if(tut&&tut.url&&!videoSeen())return obShow('video');
+ if(!(st.ob&&st.ob.pb))return obShow('prices');
+ maybeTour()}
+function obShow(step){obEnd();const e=document.createElement('div');e.id='ob';e.setAttribute('role','dialog');e.setAttribute('aria-modal','true');
+ e.style.cssText='position:fixed;inset:0;z-index:2147483000;overflow:auto;background:rgba(0,0,0,.75);padding:12px 10px calc(12px + env(safe-area-inset-bottom,0px))';
+ const two=tut&&tut.url,label=two?`Step ${step==='video'?1:2} of 2`:'Getting started';
+ const body=step==='video'?`<h2 style="margin:6px 0">Watch this first</h2><p class="mut" style="margin-top:0">A short video on how to use QS Assistant. You can watch it again under the Tutorial tab.</p>${tutPlayer()}<div class="row" style="margin-top:14px;justify-content:space-between"><div style="flex:none"><button class="lnk" data-ob="skipvideo" style="min-height:44px">Skip video</button></div><div style="flex:none"><button class="b p" data-ob="watched" style="min-height:44px">Continue</button></div></div>`
+ :`<h2 style="margin:6px 0">Set up your price book</h2><p class="mut" style="margin-top:0">Your estimates are only as accurate as your rates. Check these main materials against your supplier's prices. You can change any rate later in Price Book.</p>${OB_MATS.map(n=>{const k=st.mats.findIndex(m=>m.n===n);if(k<0)return'';const m=st.mats[k];return `<div style="margin-bottom:8px"><label>${esc(m.n)} (₦ per ${esc(m.u)})</label><input type="number" step="any" min="0" inputmode="decimal" data-obm="${k}" value="${m.r}" style="width:100%"></div>`}).join('')}<div style="display:flex;flex-direction:column;gap:8px;margin-top:14px"><button class="b p" data-ob="save" style="min-height:44px">Save my rates</button><button class="b" data-ob="full" style="min-height:44px">Save and open the full Price Book</button><button class="lnk" data-ob="later" style="min-height:44px">Skip for now</button></div>`;
+ e.innerHTML=`<div class="card" style="box-sizing:border-box;width:100%;max-width:640px;margin:0 auto;border:3px solid var(--gold);border-radius:16px;padding:18px"><div class="row" style="justify-content:space-between;align-items:center"><div style="flex:none"><b>${label}</b></div><div style="flex:none"><button class="lnk" data-a="signout">Sign out</button></div></div>${body}</div>`;
+ document.body.appendChild(e);[...document.body.children].forEach(c=>{if(c!==e)c.inert=true});document.documentElement.style.overflow='hidden'}
+document.addEventListener('click',ev=>{const b=ev.target.closest('[data-ob]');if(!b)return;const a=b.dataset.ob;st.ob??={};
+ if(a==='watched'||a==='skipvideo'){st.ob.tv=tut.url;try{localStorage.setItem(tutKey(),tut.url)}catch(e){}save();obEnd();startOnboarding();return}
+ if(a==='save'||a==='full')document.querySelectorAll('#ob [data-obm]').forEach(i=>{const m=st.mats[+i.dataset.obm],v=+i.value;if(m&&i.value!==''&&v>=0)m.r=v});
+ st.ob.pb=1;save();obEnd();
+ if(a==='full'){view='db';dbtab='mats';scrollTo(0,0);render();return}
+ view='home';render();if(a==='save')toast('Price book saved');maybeTour()});
+
+/* ===== PROJECT DURATION (drives per-month items) ===== */
+const isMonthly=i=>/^months?$/i.test(String(unitOf(i)||'').trim());
+const durSelect=p=>`<select data-f="dur" style="width:100%"><option value="0">Choose duration…</option>${Array.from({length:60},(_,k)=>k+1).map(n=>`<option value="${n}" ${+p.dur===n?'selected':''}>${n} month${n>1?'s':''}</option>`).join('')}</select>`;
+function setDur(p,n){p.dur=n;if(!n)return;let c=0;p.lines.forEach(l=>{if(isMonthly(l.i)&&!l.own&&(l.q>0||l.auto)){l.q=n;l.auto=1;c++}});if(c)toast(c+' monthly item(s) set to '+n+' month(s)')}
+function addAllow(n){const p=P(),m=isMonthly(n);if(m&&!p.dur)return toast('Choose the project duration first (top of this page)');
+ p.lines.push({id:st.nid++,i:n,q:m?p.dur:1,d:'',...(m?{auto:1}:{})});save();render();toast(m?'Added for '+p.dur+' month(s)':'Added to your BOQ. Set the quantity under Price Analysis')}
+function durNote(l){if(!isMonthly(l.i))return'';const d=P().dur;if(!d)return'<br><small class="mut">months</small>';
+ return !l.own&&+l.q===+d?'<br><small class="mut">project duration</small>':`<br><button class="lnk" data-a="usedur:${l.id}" style="font-size:11.5px">Use ${d} month(s)</button>`}
 
 /* ===== TUTORIAL VIDEO ===== */
 let tut=null;
@@ -752,7 +784,7 @@ function normPhone(x){let d=String(x||'').replace(/[\s\-().]/g,'');if(/^0\d{10}$
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-ph]');if(!b)return;const ph=normPhone((document.getElementById('myph')||{}).value);
  if(!ph)return toast('Enter a valid phone number, for example 08012345678');const{error}=await sb.rpc('qs_set_phone',{p:ph});if(error)return toast(error.message);await loadSub();toast('Phone number saved');render()});
 
-const APP_VER='v10 · 15 Dec 2026';
+const APP_VER='v11 · 23 Dec 2026';
 const foot=()=>`<p class="mut" style="text-align:center;font-size:11.5px;margin:18px 0 6px">QS Assistant by Quantivault Technologies · ${APP_VER} · <button class="lnk" data-sup="1">Customer service</button></p>`;
 boot();
 </script></body></html>
