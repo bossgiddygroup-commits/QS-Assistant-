@@ -379,7 +379,7 @@ const V={dash:vDash,boq:vBoq,rate:vRate,mat:vMat,lab:vLab,db:vDb},NAV=[['home','
 V.cc=vCC;V.home=vHome;{const _d=V.db;V.db=()=>(dbtab==='mats'?giftNote():'')+_d()}V.sub=()=>vSub(false);V.admin=()=>vAdmin();const NAVX=()=>NAV.concat(tut?[['tut','Tutorial']]:[],[['sub','Subscription']],isAdmin?[['admin','Admin']]:[]);
 function render(){if(!st){sub=null;isAdmin=false;tourEnd();obEnd();return renderAuth()}recat();if(!access().ok)return renderLock();$('#nav').innerHTML=NAVX().map(([k,t])=>`<button class="${k===view?'on':''}" data-a="v:${k}">${t}</button>`).join('');
  $('#ph').innerHTML=`<select data-f="proj" style="max-width:180px">${st.projects.map(p=>`<option value="${p.id}" ${p.id===st.cur?'selected':''}>${esc(p.name)}</option>`).join('')}</select> <button class="b p" data-a="export">Export Excel</button> <button class="b" data-tour="start">? Tour</button> ${badge()} <button class="b" id="inst" style="${dip?'':'display:none'}">Download / Install</button> <span id="sync" class="mut" style="font-size:12px"></span> <button class="b" data-a="signout" title="${esc(user?user.email:'')}">Sign out</button>`;setSync(canSync?(syncS||'saved'):'off');
- $('#m').innerHTML=bcBanner()+obRemind()+(V[view]||V.dash)()+foot()}
+ $('#m').innerHTML=bcBanner()+(V[view]||V.dash)()+foot()}
 function toast(t){const e=$('#toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',2600)}
 async function exportX(){if(!window.XLSX)return toast('Excel library did not load');const p=P(),R=rows(p),T=sum(R),A=matAgg(p),u=XLSX.utils,wb=u.book_new();
  u.book_append_sheet(wb,u.aoa_to_sheet([['#','Work item','Qty','Unit','Material','Labour','Days','Plant','Direct','Wastage','Overhead','Profit','Total'],...R.map(({l,c},k)=>[k+1,l.i+(l.d?' - '+l.d:''),l.q,unitOf(l.i),c.mat,c.lab,c.days,c.pl,c.dir,c.w,c.o,c.p,c.tot]),['','TOTAL','','',T.mat,T.lab,T.days,T.pl,T.dir,T.w,T.o,T.p,T.tot]]),'Price Analysis');
@@ -617,7 +617,7 @@ const videoSeen=()=>{if(st.ob&&st.ob.tv===tut.url)return true;try{return localSt
 function obEnd(){const e=document.getElementById('ob');if(!e)return;e.remove();[...document.body.children].forEach(c=>c.inert=false);document.documentElement.style.overflow=''}
 function startOnboarding(){obEnd();if(!st||!access().ok)return;
  if(tut&&tut.url&&!videoSeen())return obShow('video');
- if(!(st.ob&&st.ob.pb===2))return obShow('prices');
+ if(!(st.ob&&st.ob.pb===2)){obStep=obAt();return obShow('prices')}
  maybeTour()}
 const OB_STEPS=[['mats','Material rates','What you pay your suppliers.'],['lab','Labour','Crew cost per day and how much each crew does in a day.'],['plant','Plant','Hire rates, daily output and mobilisation.'],['allow','Preliminaries & allowances','Site costs, provisional sums and PC sums.'],['rec','Mix & consumption','How much of each material goes into one unit of work.'],['as','Assumptions','Your percentages and project duration.']];
 let obStep=0;
@@ -651,17 +651,27 @@ document.addEventListener('change',ev=>{const t=ev.target;if(!t.matches('#ob [da
  else if(k==='bq'){(p.boq??={})[a]=v;(st.def??={})[a]=v}
  else st[k][+a][f]=v;
  save()});
-function obDone(skipped){st.ob.pb=2;if(skipped)st.ob.skip=1;else delete st.ob.skip;save();obEnd();view='home';render();toast(skipped?'Remember to update your Price Book before pricing':'Price book set up');maybeTour()}
+function obDone(skipped){st.ob.pb=2;if(!skipped){st.ob.done=1;delete st.ob.skip;delete st.ob.at}else if(!st.ob.done)st.ob.skip=1;save();obEnd();view='home';render();toast(skipped?'Remember to update your Price Book before pricing':'Price book set up');maybeTour()}
 document.addEventListener('click',ev=>{const b=ev.target.closest('[data-ob]');if(!b)return;const a=b.dataset.ob;st.ob??={};
  if(a==='watched'||a==='skipvideo'){st.ob.tv=tut.url;try{localStorage.setItem(tutKey(),tut.url)}catch(e){}save();obEnd();startOnboarding()}
- else if(a==='open'){obStep=0;obShow('prices')}
- else if(a==='next'){obStep++;obShow('prices')}
- else if(a==='back'){obStep--;obShow('prices')}
+ else if(a==='open'){obStep=obIsDone()?0:obAt();obShow('prices')}
+ else if(a==='continue'){obStep=obAt();obShow('prices')}
+ else if(a==='next'){obStep++;st.ob.at=obStep;save();obShow('prices')}
+ else if(a==='back'){obStep--;st.ob.at=obStep;save();obShow('prices')}
  else if(a==='skip')obShow('warn');
  else if(a==='resume')obShow('prices');
  else if(a==='skipanyway')obDone(true);
  else if(a==='finish')obDone(false)});
-const obRemind=()=>st.ob&&st.ob.skip&&(view==='boq'||view==='bill')?'<div class="warn">Your price book has not been updated, so this bill may not reflect your project. <button class="lnk" data-ob="open">Update price book</button></div>':'';
+/* Floating reminder: stays until every price book step has been completed */
+const obAt=()=>Math.min(OB_STEPS.length-1,Math.max(0,(st.ob&&st.ob.at)||0));
+const obIsDone=()=>!!(st.ob&&(st.ob.done||(st.ob.pb===2&&!st.ob.skip)));
+function obCard(){let c=document.getElementById('obc');
+ if(!(st&&access().ok&&!obIsDone())){if(c)c.remove();document.body.style.paddingBottom='';return}
+ if(!c){c=document.createElement('div');c.id='obc';c.setAttribute('role','complementary');c.setAttribute('aria-label','Price book reminder');
+  c.style.cssText='position:fixed;right:12px;left:12px;margin-left:auto;max-width:380px;bottom:calc(96px + env(safe-area-inset-bottom,0px));z-index:40;display:flex;gap:10px;align-items:center;background:var(--card);border:2px solid var(--gold);border-radius:14px;box-shadow:0 8px 24px rgba(0,0,0,.3);padding:10px 12px';document.body.appendChild(c)}
+ c.innerHTML=`<div style="flex:1;min-width:0"><b style="font-size:13.5px">Update your price book</b><div class="mut" style="font-size:12px">Step ${obAt()+1} of ${OB_STEPS.length}: ${OB_STEPS[obAt()][1]}</div></div><button class="b p" data-ob="continue" style="flex:none;min-height:40px">Continue</button>`;
+ document.body.style.paddingBottom='180px'}
+{const o=render;render=function(){o();obCard()}}
 
 /* ===== PROJECT DURATION (drives per-month items) ===== */
 const isMonthly=i=>/^months?$/i.test(String(unitOf(i)||'').trim());
