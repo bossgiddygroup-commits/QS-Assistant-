@@ -150,20 +150,18 @@ function vDash(){const p=P(),R=rows(p),T=sum(R),mu=T.w+T.o+T.p,pc=x=>T.tot?x/T.t
  <div class="kpis">${kp('Total estimate',M(T.tot))}${kp('Direct cost',M(T.dir))}${kp('Work items',R.filter(x=>x.l.q>0).length)}${kp('Crew days (sequential)',N(T.days,1))}</div>
  <div class="card"><h3>Where the money goes</h3><div class="bar">${seg.map(s=>`<div style="width:${pc(s[1])}%;background:${s[2]}"></div>`).join('')}</div>
  <div class="lg">${seg.map(s=>`<span><i style="background:${s[2]}"></i>${s[0]} ${N(pc(s[1]),1)}%</span>`).join('')}</div></div>
- ${ccSnap()}<h3>Largest items</h3><div class="tw"><table><thead><tr><th class="l">Item</th><th>Qty</th><th>Amount</th></tr></thead><tbody>${top||'<tr><td class="it" colspan=3>Add work items in the BOQ tab.</td></tr>'}</tbody></table></div>
+ ${ccSnap()}<h3>Largest items</h3><div class="tw"><table><thead><tr><th class="l">Item</th><th>Qty</th><th>Amount</th></tr></thead><tbody>${top||'<tr><td class="it" colspan=3>Add work items under Estimate.</td></tr>'}</tbody></table></div>
  <div class="card"><div class="row"><div><button class="b" data-a="np">+ New project</button></div><div><button class="b" data-a="dp:${p.id}">${armed==='p'+p.id?'Tap again to delete':'Delete this project'}</button></div><div><button class="b" data-a="reset">${armed==='reset'?'Tap again to confirm reset':'Reset price book & sample data'}</button></div></div>
  <p class="mut" style="margin:10px 0 0;font-size:12.5px">Data is saved in this browser. All rates, consumptions and productivities are editable starting assumptions: verify against specifications, quotations and site conditions.</p></div>`}
 function vBoq(){const p=P(),R0=rows(p),R=R0.filter(x=>(!bvCat||catOf(x.l.i)===bvCat)&&(!bq||(x.l.i+' '+(x.l.d||'')).toLowerCase().includes(bq.toLowerCase()))),T=sum(R),s=p.s,fl2=!!(bvCat||bq);
- return `<h2>Price Analysis</h2><div class="card"><div class="row">${[['waste','Wastage %'],['oh','Overhead %'],['profit','Profit %']].map(([k,t])=>`<div><label>${t}</label><input type="number" step="any" data-f="set:${k}" value="${s[k]}"></div>`).join('')}<div><label>Project duration</label>${durSelect(p)}</div></div></div>
+ return `<h2>Estimate</h2><p class="mut" style="margin-top:0">Pick each piece of work and type its quantity. The price is worked out for you.</p>
  <div class="card"><div class="row"><div><label>Trade section</label><select data-f="cat:b" style="width:100%">${catOpts(bCat)}</select></div><div class="grow" style="position:relative"><label>Add work item (tap, then search or pick)</label><input id="ni" autocomplete="off" style="width:100%" placeholder="e.g. Concrete 1:2:4"><div id="sg" style="display:none"></div></div><div class="grow"><label>Description / location (optional)</label><input id="nd" style="width:100%" placeholder="e.g. in columns, ground floor slab"></div><div><label>Quantity</label><input id="nq" type="number" step="any" style="width:100%"></div><div><button class="b p" data-a="add">Add item</button></div></div></div>
+ <details class="fold" data-k="pct" ${opened.pct?'open':''}><summary>Percentages and project duration</summary><div class="card"><div class="row">${[['waste','Wastage %'],['oh','Overhead %'],['profit','Profit %']].map(([k,t])=>`<div><label>${t}</label><input type="number" step="any" data-f="set:${k}" value="${s[k]}"></div>`).join('')}<div><label>Project duration</label>${durSelect(p)}</div></div></div></details>
 
- <div class="card"><h3>Pre-listed work items</h3><div class="row"><div><button class="b p" data-a="tplall">Load all ${st.items.length} work items (qty 0)</button></div><div class="grow"><label>Or add one trade section</label><select id="lc" style="width:100%">${[...new Set(st.items.map(i=>st.icat[i]||'OTHER'))].sort((a,b)=>(ORD.indexOf(a)+1||99)-(ORD.indexOf(b)+1||99)).map(c=>`<option>${esc(c)}</option>`).join('')}</select></div><div><button class="b" data-a="tplc">Add section</button></div><div><button class="b" data-a="rmz">Remove items with qty 0 (${p.lines.filter(l=>!l.q).length})</button></div></div><small class="mut">Load the full list, enter quantities only for work you are doing, then remove the rest with the × buttons or in one click. Every total, schedule and the Excel export recalculate from what remains.</small></div>
- <div class="card" style="border:2px dashed var(--gold)"><div class="row" style="align-items:center"><h3 style="margin:0 auto 0 0">Import a BOQ</h3><div style="flex:none;min-width:0"><span style="background:var(--wbg);color:var(--warn);font-weight:700;font-size:12px;padding:4px 10px;border-radius:99px">Coming soon</span></div></div>
- <p style="margin:8px 0 6px;font-size:14px">Smart BOQ import (Excel, CSV and PDF) is coming soon with our AI upgrade. Until then, building your BOQ is just as quick:</p>
- <ol style="margin:0 0 10px 18px;padding:0;font-size:14px;line-height:1.6"><li>Tap <b>Load all ${st.items.length} work items</b> in the Pre-listed work items box above.</li><li>Delete the ones you do not need with the <b>×</b> button, or search to find the lines you want.</li><li>Or skip the full list and use <b>Add work item</b> to add only what your project needs.</li></ol>
- <button class="b p" data-a="tplall">Load all ${st.items.length} work items now</button></div>${vImp()}${vDone()}
+ <details class="fold" data-k="pre" ${opened.pre?'open':''}><summary>Add many items at once, or clean up the list</summary><div class="card"><div class="row"><div><button class="b p" data-a="tplall">Load all ${st.items.length} work items (qty 0)</button></div><div class="grow"><label>Or add one trade section</label><select id="lc" style="width:100%">${[...new Set(st.items.map(i=>st.icat[i]||'OTHER'))].sort((a,b)=>(ORD.indexOf(a)+1||99)-(ORD.indexOf(b)+1||99)).map(c=>`<option>${esc(c)}</option>`).join('')}</select></div><div><button class="b" data-a="tplc">Add section</button></div><div><button class="b" data-a="rmz">Remove items with qty 0 (${p.lines.filter(l=>!l.q).length})</button></div></div><small class="mut">Load the full list, enter quantities only for work you are doing, then remove the rest with the × buttons or in one click. Every total, schedule and the Excel export recalculate from what remains.</small></div>
+ </details>${vImp()}${vDone()}
  <div class="card"><div class="row"><div class="grow"><label>Filter BOQ by trade section</label><select data-f="cat:v" style="width:100%">${catOptsP(bvCat,p.lines)}</select></div><div class="grow"><label>Search items</label><input data-f="bq" style="width:100%" value="${esc(bq)}" placeholder="Type a word, press Enter"></div>${fl2?`<div><button class="b" data-a="clrf">Clear filter</button></div>`:''}</div>${fl2?`<small class="mut">Showing ${R.length} of ${R0.length} lines. Totals below are for the filtered lines only.</small>`:''}</div>
- <div class="tw"><table><thead><tr><th>#</th><th class="l">Work item</th><th>Qty</th><th>Unit</th><th>Material</th><th>Labour</th><th>Days</th><th>Plant</th><th>Direct</th><th>Total</th><th></th></tr></thead><tbody>
+ <div class="tw"><table class="est"><thead><tr><th>#</th><th class="l">Work item</th><th>Qty</th><th>Unit</th><th>Material</th><th>Labour</th><th>Days</th><th>Plant</th><th>Direct</th><th>Total</th><th></th></tr></thead><tbody>
  ${grp(R)||`<tr><td class="it" colspan=11>${fl2?'No lines match this filter.':'No items yet.'}</td></tr>`}
  </tbody><tfoot><tr><td></td><td>Total${fl2?' (filtered)':''}</td><td></td><td></td><td>${M(T.mat)}</td><td>${M(T.lab)}</td><td>${N(T.days,1)}</td><td>${M(T.pl)}</td><td>${M(T.dir)}</td><td>${M(T.tot)}</td><td></td></tr></tfoot></table></div>
  <p class="mut" style="font-size:12.5px">Required days assume each item has its own crew working one after another. Parallel crews shorten the real programme.</p>`}
@@ -333,7 +331,7 @@ document.addEventListener('change',e=>{const t=e.target,f=t.dataset&&t.dataset.c
  else if(a[0]==='v')c.vr[+a[1]][a[2]]=a[3]?(+v||0):v;else if(a[0]==='p')(c.po[a[1]]??={})[a[2]]=a[2]==='lead'?(+v||0):v;
  save();render()});
 
-const HM={dash:['📊','Dashboard','Estimate total, cost split and your largest items at a glance.'],boq:['🧮','Price Analysis','Build and price every work item with live rates.'],bill:['📄','BOQ','A print-ready Bill of Quantities for tender and client.'],cc:['🎯','Project Control','CostCommand 360: programme, cost, cash flow, variations and procurement.'],rate:['🔬','Rate Analysis','Break any rate down to materials, labour and plant.'],mat:['🧱','Materials','Material rates and the order schedule for your project.'],lab:['👷','Labour','Crews, daily output and labour cost per item.'],db:['📚','Price Book','Your rates, build-ups and work-item library.'],tut:['🎬','Tutorial','Watch how to get the best from QS Assistant.'],sub:['💎','Subscription','Your plan, renewal and billing.'],admin:['🛡️','Admin','Manage subscribers and broadcasts.']};
+const HM={dash:['📊','Dashboard','Estimate total, cost split and your largest items at a glance.'],boq:['🧮','Estimate','Build and price every work item with live rates.'],bill:['📄','BOQ','A print-ready Bill of Quantities for tender and client.'],cc:['🎯','Project Control','CostCommand 360: programme, cost, cash flow, variations and procurement.'],rate:['🔬','Rate Analysis','Break any rate down to materials, labour and plant.'],mat:['🧱','Materials','Material rates and the order schedule for your project.'],lab:['👷','Labour','Crews, daily output and labour cost per item.'],db:['📚','Price Book','Your rates, build-ups and work-item library.'],tut:['🎬','Tutorial','Watch how to get the best from QS Assistant.'],sub:['💎','Subscription','Your plan, renewal and billing.'],admin:['🛡️','Admin','Manage subscribers and broadcasts.']};
 function vHome(){const p=P(),T=sum(rows(p));
  return `<div class="hero">${xArt()}<small>${XM?'Merry Christmas 🎄':'Welcome back'}</small>${isAdmin?' <span class="adm">Admin</span>':''}<h2>${esc(p.name)}</h2><div class="hv">${M(T.tot)}<span>current estimate</span></div></div><div class="hg">${NAVX().filter(([k])=>k!=='home'&&HM[k]).map(([k])=>`<button class="hc" data-a="v:${k}"><i>${HM[k][0]}</i><b>${HM[k][1]}</b><span>${HM[k][2]}</span><em>Open</em></button>`).join('')}<button class="hc" data-cca="dbgo:allow"><i>${ico('allow')}</i><b>Prelims &amp; Allowances</b><span>Site management, preliminaries and provisional sums in one place.</span><em>Open</em></button></div>`}
 const IC={home:'<path d="M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10"/>',dash:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',boq:'<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 11h2M12 11h2M8 15h2M12 15h2M16 11v4"/>',bill:'<path d="M14 3H7a2 2 0 00-2 2v14a2 2 0 002 2h10a2 2 0 002-2V8zM14 3v5h5M9 13h6M9 17h6"/>',cc:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2"/>',rate:'<path d="M9 3h6M10 3v6l-5 9a2 2 0 002 3h10a2 2 0 002-3l-5-9V3M8 15h8"/>',mat:'<path d="M12 3l9 5-9 5-9-5zM3 13l9 5 9-5M3 17.5l9 5 9-5"/>',lab:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6M16 4.5a3.5 3.5 0 010 7M18 14.3c2 .8 3.5 2.7 3.5 5.7"/>',db:'<path d="M5 4h11a3 3 0 013 3v13H8a3 3 0 01-3-3zM5 17a3 3 0 013-3h11"/>',tut:'<circle cx="12" cy="12" r="9"/><path d="M10 8.5l5.5 3.5-5.5 3.5z"/>',sub:'<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>',admin:'<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/>'};
@@ -371,18 +369,18 @@ function allowTab(){const f=q.trim().toLowerCase(),all=allowRows(),L0=all.filter
  const body=Object.keys(T).filter(g=>alF==='all'||alF===g).map(g=>{const L=L0.filter(r=>r.g===g);if(!L.length)return'';
   let rows='';if(g==='oth'){[...new Set(L.map(r=>r.cat))].forEach(c=>{rows+=`<tr><td class="it" colspan="5"><b>${esc(c)}</b></td></tr>`+L.filter(r=>r.cat===c).map(tr).join('')})}else rows=L.map(tr).join('');
   return `<h3 style="margin:14px 0 6px">${T[g][1]}</h3>${table(rows)}`}).join('')||'<div class="card"><p class="mut">No items match. Clear the search or pick another section.</p></div>';
- return `<div class="card"><p class="mut" style="margin:0 0 10px;font-size:13px">All items priced by sum or allowance, in one place. Your own allowances are added to the BOQ at exactly the amount you enter. <b>Library items</b> still get your wastage, overhead and profit, as before.</p><div style="margin-bottom:10px"><label>Project duration for <b>${esc(P().name)}</b></label>${durSelect(P())}<small class="mut">Per-month items are calculated over this period. You can still change the months on any single line in Price Analysis.</small></div><div class="row"><div class="grow"><label>Find an item</label><input style="width:100%" data-f="q" value="${esc(q)}" placeholder="Type to filter, then press Enter"></div></div>${n0?`<small class="mut">${n0} of your allowances still have no rate</small>`:''}</div>`+
+ return `<div class="card"><p class="mut" style="margin:0 0 10px;font-size:13px">All items priced by sum or allowance, in one place. Your own allowances are added to the BOQ at exactly the amount you enter. <b>Library items</b> still get your wastage, overhead and profit, as before.</p><div style="margin-bottom:10px"><label>Project duration for <b>${esc(P().name)}</b></label>${durSelect(P())}<small class="mut">Per-month items are calculated over this period. You can still change the months on any single line in Estimate.</small></div><div class="row"><div class="grow"><label>Find an item</label><input style="width:100%" data-f="q" value="${esc(q)}" placeholder="Type to filter, then press Enter"></div></div>${n0?`<small class="mut">${n0} of your allowances still have no rate</small>`:''}</div>`+
  `<div class="sub">${chip('all','All',L0.length)}${Object.keys(T).map(g=>chip(g,T[g][0],cnt(g))).join('')}</div>`+body+
  `<div class="card" style="margin-top:14px"><h3>Add your own allowance</h3><div class="row"><div class="grow"><label>Name</label><input id="alN" style="width:100%"></div><div><label>Unit</label><input id="alU" style="width:100%" placeholder="sum"></div><div><label>Group</label><select id="alG" style="width:100%"><option value="PRELIMINARIES">Preliminaries</option><option value="PROVISIONAL SUMS & ALLOWANCES">Provisional sums &amp; allowances</option></select></div><div><label>Rate (₦)</label><input id="alR" type="number" step="any" style="width:100%"></div><div><button class="b p" data-cca="alnew">Add</button></div></div></div>`}
 IC.allow='<path d="M9 4h6a1 1 0 011 1v1H8V5a1 1 0 011-1zM6 6h12v15H6zM9 13l2 2 4-4"/>';
-const V={dash:vDash,boq:vBoq,rate:vRate,mat:vMat,lab:vLab,db:vDb},NAV=[['home','Home'],['dash','Dashboard'],['boq','Price Analysis'],['bill','BOQ'],['cc','Project Control'],['rate','Rate Analysis'],['mat','Materials'],['lab','Labour'],['db','Price Book']];
+const V={dash:vDash,boq:vBoq,rate:vRate,mat:vMat,lab:vLab,db:vDb},NAV=[['home','Home'],['dash','Dashboard'],['boq','Estimate'],['bill','BOQ'],['cc','Project Control'],['rate','Rate Analysis'],['mat','Materials'],['lab','Labour'],['db','Price Book']];
 V.cc=vCC;V.home=vHome;{const _d=V.db;V.db=()=>(dbtab==='mats'?giftNote():'')+_d()}V.sub=()=>vSub(false);V.admin=()=>vAdmin();const NAVX=()=>NAV.concat(tut?[['tut','Tutorial']]:[],[['sub','Subscription']],isAdmin?[['admin','Admin']]:[]);
 function render(){if(!st){sub=null;isAdmin=false;tourEnd();obEnd();return renderAuth()}recat();if(!access().ok)return renderLock();$('#nav').innerHTML=NAVX().map(([k,t])=>`<button class="${k===view?'on':''}" data-a="v:${k}">${t}</button>`).join('');
  $('#ph').innerHTML=`<select data-f="proj" style="max-width:180px">${st.projects.map(p=>`<option value="${p.id}" ${p.id===st.cur?'selected':''}>${esc(p.name)}</option>`).join('')}</select> <button class="b p" data-a="export">Export Excel</button> <button class="b" data-tour="start">? Tour</button> ${badge()} <button class="b" id="inst" style="${dip?'':'display:none'}">Download / Install</button> <span id="sync" class="mut" style="font-size:12px"></span> <button class="b" data-a="signout" title="${esc(user?user.email:'')}">Sign out</button>`;setSync(canSync?(syncS||'saved'):'off');
  $('#m').innerHTML=bcBanner()+(V[view]||V.dash)()+foot()}
 function toast(t){const e=$('#toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',2600)}
 async function exportX(){if(!window.XLSX)return toast('Excel library did not load');const p=P(),R=rows(p),T=sum(R),A=matAgg(p),u=XLSX.utils,wb=u.book_new();
- u.book_append_sheet(wb,u.aoa_to_sheet([['#','Work item','Qty','Unit','Material','Labour','Days','Plant','Direct','Wastage','Overhead','Profit','Total'],...R.map(({l,c},k)=>[k+1,l.i+(l.d?' - '+l.d:''),l.q,unitOf(l.i),c.mat,c.lab,c.days,c.pl,c.dir,c.w,c.o,c.p,c.tot]),['','TOTAL','','',T.mat,T.lab,T.days,T.pl,T.dir,T.w,T.o,T.p,T.tot]]),'Price Analysis');
+ u.book_append_sheet(wb,u.aoa_to_sheet([['#','Work item','Qty','Unit','Material','Labour','Days','Plant','Direct','Wastage','Overhead','Profit','Total'],...R.map(({l,c},k)=>[k+1,l.i+(l.d?' - '+l.d:''),l.q,unitOf(l.i),c.mat,c.lab,c.days,c.pl,c.dir,c.w,c.o,c.p,c.tot]),['','TOTAL','','',T.mat,T.lab,T.days,T.pl,T.dir,T.w,T.o,T.p,T.tot]]),'Estimate');
  u.book_append_sheet(wb,u.aoa_to_sheet([['Material','Unit','Qty required','Order qty (incl. wastage)','Rate','Cost'],...A.map(o=>[o.m,o.u,o.q,o.ord,o.r,o.cost])]),'Material Schedule');
  u.book_append_sheet(wb,u.aoa_to_sheet([['Work item','Crew','Daily cost','Output/day','Qty','Days','Labour cost'],...R.map(({l,c})=>{const w=labR(l.i)||{};return[l.i+(l.d?' - '+l.d:''),w.crew,w.cost,w.prod,l.q,c.days,c.lab]})]),'Labour Schedule');
  const buf=XLSX.write(wb,{bookType:'xlsx',type:'array'});
@@ -574,16 +572,11 @@ document.addEventListener('click',async e=>{if(!e.target.closest('#inst')||!dip)
 
 /* ===== GUIDED TOUR ===== */
 const TOUR=[
- {v:'dash',t:'Welcome to QS Assistant',x:'A quick 1-minute tour of where everything is. Tap Next to move through each tab. You can skip at any time and replay it later with the ? Tour button at the top.'},
- {v:'dash',h:1,t:'Dashboard',x:'Your project at a glance: the total estimate, where the money goes (materials, labour, plant, overhead and profit) and your largest items. Rename the project at the top, or start a + New project.'},
- {v:'boq',h:1,t:'Price Analysis: build your estimate',x:'This is where you build the estimate. Set wastage, overhead and profit %, add a work item with its quantity, or load the pre-listed items and fill in only the quantities you need. Type a description under any item (for example Concrete 1:2:4 in columns, then again in slab) and use the ⧉ button to repeat an item for another location. Smart import from Excel and PDF is coming soon. For now, load the pre-listed items and delete what you do not need.'},
- {v:'bill',h:1,t:'BOQ: your formal Bill of Quantities',x:'Your quantities and prices from Price Analysis, laid out as a branded Bill of Quantities with a cover page, summary of bills, contingency and VAT. Download it as Excel or print it as a PDF.'},
- {v:'rate',h:1,t:'Rate Analysis',x:'Pick any work item to see how its unit rate is built from materials, labour and plant, including wastage, overhead and profit.'},
- {v:'mat',h:1,t:'Material schedule',x:'A shopping list for the whole project: quantities to order (with wastage), rates and costs. Tap Download Excel to save it.'},
- {v:'lab',h:1,t:'Labour schedule',x:'The crew, output per day, days required and labour cost for every work item in your BOQ.'},
- {v:'db',h:1,t:'Price Book',x:'Your rates live here. Change a material price, crew cost or consumption once and every BOQ, schedule and rate analysis updates automatically.'},
- {v:'sub',h:1,t:'Subscription',x:'You start with a 24-hour free trial. The badge at the top shows your time left. Choose a plan here any time to keep using the app, and pay with Paystack or bank transfer.'},
- {v:'dash',t:'You are ready!',x:'At the top you can switch projects and tap Export Excel to download your estimate. To begin: open Dashboard, tap + New project, then go to BOQ and add your first work item. Tap ? Tour any time to replay this guide.'}];
+ {v:'home',t:'Home',x:'Home shows the four steps to a finished bill, and which one to do next.'},
+ {v:'db',h:1,t:'1. Price Book',x:'Enter your own rates, labour and preliminaries.'},
+ {v:'boq',h:1,t:'2. Estimate',x:'Add each piece of work and its quantity. The app prices it.'},
+ {v:'bill',h:1,t:'4. BOQ',x:'Download or print your Bill of Quantities.'},
+ {v:'more',h:1,t:'More',x:'Schedules, rate breakdown, project control, subscription and sign out are here.'}];
 let ti=-1;
 const tkey=()=>'qs-tour:'+(user?user.id:'');
 function tourEnd(done){ti=-1;const e=document.getElementById('tour');if(e)e.remove();tourLock(false);if(done){try{localStorage.setItem(tkey(),'1')}catch(er){}}}
@@ -599,7 +592,7 @@ function tourGo(i){if(i<0)i=0;if(i>=TOUR.length){tourEnd(true);view='dash';rende
  const nb=[...document.querySelectorAll('#nav button')].find(b=>b.dataset.a==='v:'+s.v);if(s.h&&nb){nb.style.outline='3px solid var(--gold)';nb.style.borderRadius='8px';nb.scrollIntoView({inline:'center',block:'nearest'})}}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-tour]');if(!b)return;const a=b.dataset.tour;
  if(a==='start')tourGo(0);else if(a==='next')tourGo(ti+1);else if(a==='back')tourGo(ti-1);else if(a==='skip'){tourEnd(true);toast('Tap ? Tour any time to replay it')}});
-function maybeTour(){let d='';try{d=localStorage.getItem(tkey())}catch(e){}if(!d&&st&&access().ok)setTimeout(()=>{if(st&&ti<0)tourGo(0)},700)}
+function maybeTour(){}
 
 /* ===== MOBILE-FRIENDLY ITEM PICKER ===== */
 {const c=document.createElement('style');c.textContent='#sg{position:absolute;left:0;right:0;top:100%;z-index:25;max-height:260px;overflow:auto;background:var(--card);border:1px solid var(--bd);border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.25)}#sg div{padding:11px 12px;border-bottom:1px solid var(--bd);font-size:14px;cursor:pointer}#sg small{display:block;color:var(--mut);font-size:11.5px}';document.head.appendChild(c)}
@@ -637,6 +630,7 @@ function obShow(step){obEnd();const e=document.createElement('div');e.id='ob';e.
  const btn=(a,t,c)=>`<button class="${c}" data-ob="${a}" style="min-height:44px">${t}</button>`;
  if(step==='video'){label='Welcome';body=`<h2 style="margin:6px 0">Watch this first</h2><p class="mut" style="margin-top:0">A short video on how to use QS Assistant. You can watch it again under the Tutorial tab.</p>${tutPlayer()}`;foot=btn('skipvideo','Skip video','lnk')+'<span style="flex:1"></span>'+btn('watched','Continue','b p')}
  else if(step==='warn'){label='Before you skip';body=`<h2 style="margin:6px 0">Update your price book first</h2><div class="warn">The rates, labour outputs, preliminaries and percentages in the app are general defaults. If you price without updating them, your bill may not reflect your project's location, suppliers and site conditions. You could under-price and lose money, or over-price and lose the job.</div>`;foot=btn('resume','Update my price book','b p')+'<span style="flex:1"></span>'+btn('skipanyway','Skip anyway','lnk')}
+ else if(!st.ob?.seen){label='Getting started';body=`<h2 style="margin:6px 0">Set your own rates</h2><p class="mut">Your bill is priced from your Price Book. It has six short sections, your place is saved, and you can stop and continue later.</p>`;foot=btn('startprices','Set my rates','b p')+'<span style="flex:1"></span>'+btn('skip','Do it later','lnk')}
  else{const[id,t,x]=OB_STEPS[obStep],last=obStep===OB_STEPS.length-1;label=`Price book: ${obStep+1} of ${OB_STEPS.length}`;
   body=`<h2 style="margin:6px 0">${t}</h2><p class="mut" style="margin-top:0">${x} Change what differs from your own figures. Edits save as you go.</p>${id==='as'?'':'<input data-obs placeholder="Search this list" aria-label="Search this list" style="width:100%;margin-bottom:8px">'}${obBody(id)}`;
   foot=(obStep?btn('back','Back','b'):'')+btn('skip','Skip setup','lnk')+'<span style="flex:1"></span>'+btn(last?'finish':'next',last?'Finish':'Next','b p')}
@@ -654,12 +648,13 @@ document.addEventListener('change',ev=>{const t=ev.target;if(!t.matches('#ob [da
 function obDone(skipped){st.ob.pb=2;if(!skipped){st.ob.done=1;delete st.ob.skip;delete st.ob.at}else if(!st.ob.done)st.ob.skip=1;save();obEnd();view='home';render();toast(skipped?'Remember to update your Price Book before pricing':'Price book set up');maybeTour()}
 document.addEventListener('click',ev=>{const b=ev.target.closest('[data-ob]');if(!b)return;const a=b.dataset.ob;st.ob??={};
  if(a==='watched'||a==='skipvideo'){st.ob.tv=tut.url;try{localStorage.setItem(tutKey(),tut.url)}catch(e){}save();obEnd();startOnboarding()}
- else if(a==='open'){obStep=obIsDone()?0:obAt();obShow('prices')}
- else if(a==='continue'){obStep=obAt();obShow('prices')}
+ else if(a==='startprices'){st.ob.seen=1;save();obShow('prices')}
+ else if(a==='open'){st.ob.seen=1;obStep=obIsDone()?0:obAt();obShow('prices')}
+ else if(a==='continue'){st.ob.seen=1;obStep=obAt();obShow('prices')}
  else if(a==='next'){obStep++;st.ob.at=obStep;save();obShow('prices')}
  else if(a==='back'){obStep--;st.ob.at=obStep;save();obShow('prices')}
  else if(a==='skip')obShow('warn');
- else if(a==='resume')obShow('prices');
+ else if(a==='resume'){st.ob.seen=1;obShow('prices')}
  else if(a==='skipanyway')obDone(true);
  else if(a==='finish')obDone(false)});
 /* Floating reminder: stays until every price book step has been completed */
@@ -678,7 +673,7 @@ const isMonthly=i=>/^months?$/i.test(String(unitOf(i)||'').trim());
 const durSelect=p=>`<select data-f="dur" style="width:100%"><option value="0">Choose duration…</option>${Array.from({length:60},(_,k)=>k+1).map(n=>`<option value="${n}" ${+p.dur===n?'selected':''}>${n} month${n>1?'s':''}</option>`).join('')}</select>`;
 function setDur(p,n){p.dur=n;if(!n)return;let c=0;p.lines.forEach(l=>{if(isMonthly(l.i)&&!l.own&&(l.q>0||l.auto)){l.q=n;l.auto=1;c++}});if(c)toast(c+' monthly item(s) set to '+n+' month(s)')}
 function addAllow(n){const p=P(),m=isMonthly(n);if(m&&!p.dur)return toast('Choose the project duration first (top of this page)');
- p.lines.push({id:st.nid++,i:n,q:m?p.dur:1,d:'',...(m?{auto:1}:{})});save();render();toast(m?'Added for '+p.dur+' month(s)':'Added to your BOQ. Set the quantity under Price Analysis')}
+ p.lines.push({id:st.nid++,i:n,q:m?p.dur:1,d:'',...(m?{auto:1}:{})});save();render();toast(m?'Added for '+p.dur+' month(s)':'Added to your BOQ. Set the quantity under Estimate')}
 function durNote(l){if(!isMonthly(l.i))return'';const d=P().dur;if(!d)return'<br><small class="mut">months</small>';
  return !l.own&&+l.q===+d?'<br><small class="mut">project duration</small>':`<br><button class="lnk" data-a="usedur:${l.id}" style="font-size:11.5px">Use ${d} month(s)</button>`}
 
@@ -758,19 +753,19 @@ function boqPage(D,pg){const b=pg.bill,T=(c,l,a)=>`<tr class="${c}"><td></td><td
 const bkv=B=>`<div class="bk${B.tbl==='plain'?' pl':''}" style="--c1:${B.c1};--c2:${B.c2}">`,BTH=[['Navy & Gold','#032b43','#faa61a'],['Emerald','#064e3b','#f59e0b'],['Royal','#3b1d6e','#f472b6'],['Crimson','#7f1d1d','#fbbf24'],['Slate','#1f2937','#38bdf8'],['Ocean','#0c4a6e','#fb923c']];
 const boqDocHtml=D=>bkv(D.B)+boqCover(D)+boqSummary(D)+D.pages.map(pg=>boqPage(D,pg)).join('')+'</div>';
 function vBill(){const p=P(),D=boqData(p),B=D.B,fi=(k,l)=>`<div class="grow"><label>${l}</label><input data-f="bx:${k}" value="${esc(B[k])}" style="width:100%"></div>`;
- return`<h2>Bill of Quantities</h2><p class="mut" style="margin-top:0;font-size:13px">Quantities and rates come from your <b>Price Analysis</b> tab. Rates are all-in (wastage, overhead and profit included).</p>
-<div class="card"><h3>Cover details</h3><div class="row">${fi('co','Company name')}${fi('head','Document heading')}</div><div class="row">${fi('title','Project title')}</div><div class="row">${fi('client','Client')}${fi('arch','Architect')}${fi('eng','Structural engineer')}</div><div class="row">${fi('std','Standard line')}</div><div class="row">${fi('rates','Rates note')}</div><div class="row">${fi('ph','Phone')}${fi('em','Email')}</div><div class="row">${fi('ad','Address')}</div>
+ return`<h2>Bill of Quantities</h2><p class="mut" style="margin-top:0;font-size:13px">Quantities and rates come from your <b>Estimate</b> tab. Rates are all-in (wastage, overhead and profit included).</p>
+<div class="row" style="margin-bottom:10px"><div style="flex:none;min-width:0"><button class="b p" data-bill="xl">Download Excel</button></div><div style="flex:none;min-width:0"><button class="b" data-bill="pdf">Print / Save as PDF</button></div></div>
+<details class="fold" data-k="cov" ${opened.cov?'open':''}><summary>Edit company, client and cover details</summary><div class="card"><div class="row">${fi('co','Company name')}${fi('head','Document heading')}</div><div class="row">${fi('title','Project title')}</div><div class="row">${fi('client','Client')}${fi('arch','Architect')}${fi('eng','Structural engineer')}</div><div class="row">${fi('std','Standard line')}</div><div class="row">${fi('rates','Rates note')}</div><div class="row">${fi('ph','Phone')}${fi('em','Email')}</div><div class="row">${fi('ad','Address')}</div>
 <div class="row"><div><label>Contingency %</label><input type="number" step="any" data-f="bx:cont" value="${B.cont}"></div><div><label>VAT %</label><input type="number" step="any" data-f="bx:vat" value="${B.vat}"></div></div></div>
-<div class="card"><h3>Cover design, colours and tables</h3><p class="mut" style="margin:0 0 10px;font-size:13px">Add your own logo and company details, then choose the colours used on the cover, the table headings, the PDF and the Excel file.</p>
+</details><details class="fold" data-k="des" ${opened.des?'open':''}><summary>Change logo and colours</summary><div class="card"><p class="mut" style="margin:0 0 10px;font-size:13px">Add your own logo and company details, then choose the colours used on the cover, the table headings, the PDF and the Excel file.</p>
 <div class="row" style="align-items:center"><div><label>Company logo</label><input type="file" id="bxlogo" accept="image/*"></div>${B.logo?`<div style="flex:none"><img src="${B.logo}" alt="" style="height:44px;max-width:120px;object-fit:contain;vertical-align:middle"> <button class="lnk" data-bill="rmlogo">Remove</button></div>`:''}</div>
 <div class="row"><div><label>Main colour</label><input type="color" data-f="bx:c1" value="${esc(B.c1)}" style="width:72px;padding:2px"></div><div><label>Accent colour</label><input type="color" data-f="bx:c2" value="${esc(B.c2)}" style="width:72px;padding:2px"></div><div class="grow"><label>Table style</label><select data-f="bx:tbl" style="width:100%"><option value="branded" ${B.tbl!=='plain'?'selected':''}>Coloured headings and totals</option><option value="plain" ${B.tbl==='plain'?'selected':''}>Ordinary tables (white, colour on headings only)</option></select></div></div>
-<div><label>Quick themes</label><div style="display:flex;gap:10px;flex-wrap:wrap">${BTH.map((t,i)=>`<button class="b" data-bill="th:${i}" title="${t[0]}" style="width:44px;padding:0;border-radius:50%;background:linear-gradient(135deg,${t[1]} 50%,${t[2]} 50%)"></button>`).join('')}</div></div></div>
-<div class="row" style="margin-bottom:10px"><div style="flex:none;min-width:0"><button class="b p" data-bill="xl">Download Excel</button></div><div style="flex:none;min-width:0"><button class="b" data-bill="pdf">Print / Save as PDF</button></div></div>
-${D.bills.length?boqDocHtml(D):'<div class="card">No priced quantities yet. Open <b>Price Analysis</b>, add your work items with quantities, then come back here.</div>'}`}
+<div><label>Quick themes</label><div style="display:flex;gap:10px;flex-wrap:wrap">${BTH.map((t,i)=>`<button class="b" data-bill="th:${i}" title="${t[0]}" style="width:44px;padding:0;border-radius:50%;background:linear-gradient(135deg,${t[1]} 50%,${t[2]} 50%)"></button>`).join('')}</div></div></div></details>
+${D.bills.length?boqDocHtml(D):'<div class="card">No priced quantities yet. Open <b>Estimate</b>, add your work items with quantities, then come back here.</div>'}`}
 V.bill=()=>vBill();
-function boqPrint(){const D=boqData(P());if(!D.bills.length)return toast('Add quantities in Price Analysis first');const d=document.createElement('div');d.id='pf';d.innerHTML=boqDocHtml(D);document.body.appendChild(d);document.body.classList.add('pb');
+function boqPrint(){const D=boqData(P());if(!D.bills.length)return toast('Add quantities in Estimate first');const d=document.createElement('div');d.id='pf';d.innerHTML=boqDocHtml(D);document.body.appendChild(d);document.body.classList.add('pb');
  const done=()=>{d.remove();document.body.classList.remove('pb');removeEventListener('afterprint',done)};addEventListener('afterprint',done);setTimeout(()=>print(),200)}
-async function boqExcel(){const p=P(),D=boqData(p),B=D.B;if(!D.bills.length)return toast('Add quantities in Price Analysis first');
+async function boqExcel(){const p=P(),D=boqData(p),B=D.B;if(!D.bills.length)return toast('Add quantities in Estimate first');
  if(!window.ExcelJS)await new Promise(ok=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js';s.onload=ok;s.onerror=ok;document.head.appendChild(s)});
  if(!window.ExcelJS)return toast('Could not load the Excel builder. Check your connection');toast('Preparing Excel…');
  const hx=h=>'FF'+h.replace('#','').toUpperCase(),mixc=(h,t)=>{const n=parseInt(h.slice(1),16),f=c=>Math.round(c+(255-c)*t).toString(16).padStart(2,'0');return '#'+f(n>>16)+f((n>>8)&255)+f(n&255)},PL=B.tbl==='plain',wb=new ExcelJS.Workbook(),NV=hx(B.c1),OR=hx(B.c2),LT=hx(mixc(B.c2,.84)),HF=PL?hx(mixc(B.c1,.88)):NV,HC=PL?NV:'FFFFFFFF',fill=c=>({type:'pattern',pattern:'solid',fgColor:{argb:c}}),ln={style:'thin',color:{argb:PL?'FF14181F':'FFCFD6E0'}},bd={top:ln,left:ln,bottom:ln,right:ln},
@@ -807,7 +802,7 @@ const SUP={l1:'2348104144244',l2:'2348110462209',d1:'0810 414 4244',d2:'0811 046
 #sup .sl{display:block;text-align:center;border:1px solid var(--bd);border-radius:10px;padding:10px;text-decoration:none;color:var(--tx)!important;font-weight:600;font-size:13.5px}
 @media print{#sfab,#sup{display:none!important}}`;document.head.appendChild(c)}
 {const f=document.createElement('button');f.id='sfab';f.dataset.sup='open';f.textContent='💬 Support';document.body.appendChild(f)}
-function supMsg(){const N={dash:'Dashboard',boq:'Price Analysis',bill:'BOQ',rate:'Rate Analysis',mat:'Materials',lab:'Labour',db:'Price Book',sub:'Subscription',admin:'Admin',tut:'Tutorial'};
+function supMsg(){const N={dash:'Dashboard',boq:'Estimate',bill:'BOQ',rate:'Rate Analysis',mat:'Materials',lab:'Labour',db:'Price Book',sub:'Subscription',admin:'Admin',tut:'Tutorial'};
  let t='Hello Quantivault support, I need help with QS Assistant.';if(user&&user.email)t+='\nMy account: '+user.email;t+='\nPage: '+(st&&user?(N[view]||view):'Sign in');return t}
 function supClose(){const o=document.getElementById('sup');if(o)o.remove()}
 function supOpen(){supClose();const m=encodeURIComponent(supMsg()),w=n=>`https://wa.me/${n}?text=${m}`,o=document.createElement('div');o.id='sup';
@@ -823,7 +818,55 @@ function normPhone(x){let d=String(x||'').replace(/[\s\-().]/g,'');if(/^0\d{10}$
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-ph]');if(!b)return;const ph=normPhone((document.getElementById('myph')||{}).value);
  if(!ph)return toast('Enter a valid phone number, for example 08012345678');const{error}=await sb.rpc('qs_set_phone',{p:ph});if(error)return toast(error.message);await loadSub();toast('Phone number saved');render()});
 
-const APP_VER='v11 · 23 Dec 2026';
+const APP_VER='v12 · 24 Dec 2026';
 const foot=()=>`<p class="mut" style="text-align:center;font-size:11.5px;margin:18px 0 6px">QS Assistant by Quantivault Technologies · ${APP_VER} · <button class="lnk" data-sup="1">Customer service</button></p>`;
+/* ===== SIMPLE LAYOUT: four steps, five menu buttons ===== */
+const opened={};
+document.addEventListener('toggle',e=>{const k=e.target.dataset&&e.target.dataset.k;if(k)opened[k]=e.target.open},true);
+NAV.forEach(n=>{if(n[0]==='boq')n[1]='Estimate'});
+IC.more='<path d="M4 6h16M4 12h16M4 18h16"/>';
+const MAIN=[['home','Home','home'],['db','Price Book','db'],['boq','Estimate','boq'],['bill','BOQ','bill'],['more','More','more']];
+const FLOW={db:[1,'boq','Next: add your work'],boq:[2,'dash','Next: check the total'],dash:[3,'bill','Next: get your BOQ'],bill:[4,'home','Back to Home']};
+V.home=()=>{const p=P(),T=sum(rows(p)),sample=/^Sample project/.test(p.name),work=!sample&&p.lines.some(l=>l.q>0),rates=obIsDone();
+ const next=!rates?1:!work?2:3;
+ const step=(n,done,t,x,btns)=>`<div class="card stp${n===next?' now':''}"><i>${done?'✓':n}</i><div><h3>${t}</h3><p class="mut">${x}</p>${btns}</div></div>`;
+ const b=(attr,t,n)=>`<button class="b ${n===next?'p':''}" ${attr}>${t}</button>`;
+ return `<div class="hero">${xArt()}<small>${XM?'Merry Christmas 🎄':'Welcome'}</small><h2>${esc(p.name)}</h2><div class="hv">${M(T.tot)}<span>${sample?'sample figures':'current estimate'}</span></div></div>
+ <h3 style="margin:16px 0 8px">Your bill in 4 steps</h3>
+ ${step(1,rates,'Set your rates',rates?'Your price book has been set up.':'Put in your own material, labour and site costs.',b('data-ob="open"',rates?'Review rates':'Set rates',1))}
+ ${step(2,work,'Add your work',sample?'This is a sample to explore. Start your own project when ready.':'Pick each item of work and enter its quantity.',(sample?b('data-a="np"','Start my project',2)+' <button class="lnk" data-a="v:boq">Look at the sample</button>':b('data-a="v:boq"','Add work',2)))}
+ ${step(3,false,'Check the total','See where the money goes.',b('data-a="v:dash"','View summary',3))}
+ ${step(4,false,'Get your BOQ','Download it as Excel or PDF.',b('data-a="v:bill"','Open BOQ',4))}
+ ${sample?'':'<p><button class="lnk" data-a="np">+ Start another project</button></p>'}`};
+V.more=()=>{const item=(attr,t,x,k)=>`<button class="mi" ${attr}>${ico(k)}<span><b>${t}</b><small>${x}</small></span></button>`;
+ const group=(t,h)=>`<h3 style="margin:14px 0 6px">${t}</h3>${h}`;
+ return `<h2>More</h2>`+
+ group('Your project',item('data-a="v:dash"','Summary','Total and cost breakdown','dash')+item('data-cca="dbgo:allow"','Preliminaries','Site costs and project duration','allow')+item('data-a="v:mat"','Materials to order','Quantities and cost','mat')+item('data-a="v:lab"','Labour needed','Crews, days and cost','lab')+item('data-a="v:rate"','Rate breakdown','How one unit rate is made up','rate')+item('data-a="v:cc"','Project control','Programme, cash flow and variations','cc')+item('data-a="export"','Export to Excel','Download the whole project','bill'))+
+ group('Help',item('data-tour="start"','Show me around','A short tour','tut')+(tut?item('data-a="v:tut"','Tutorial video','How to use the app','tut'):'')+item('data-sup="1"','Customer service','Get help from us','lab'))+
+ group('Account',item('data-a="v:sub"','Subscription','Plans and payment','sub')+(isAdmin?item('data-a="v:admin"','Admin','Manage subscribers','admin'):'')+item(`id="inst" style="${dip?'':'display:none'}"`,'Install the app','Add it to your home screen','home')+item('data-a="signout"','Sign out',esc(user?user.email:''),'more'))};
+{const o=render;render=function(){if(document.activeElement&&document.activeElement.id==='nadm')return;o();
+ const on=!!(st&&access().ok);document.body.classList.toggle('in',on);if(!on)return;
+ document.querySelectorAll('#ph [data-a="export"],#ph [data-tour],#ph #inst,#ph [data-a="signout"]').forEach(e=>e.remove());
+ const cur=MAIN.some(m=>m[0]===view)?view:'more',btn=(cls,[k,t,i],icon)=>`<button class="${cls}" data-a="v:${k}">${icon?ico(i):''}${t}</button>`;
+ $('#nav').innerHTML=MAIN.map(m=>btn(m[0]===cur?'on':'',m)).join('');
+ const bn=document.getElementById('bn');if(bn)bn.innerHTML=MAIN.map(m=>btn(m[0]===cur?'on':'',m,1)).join('');
+ const f=FLOW[view],m=$('#m'),h=f&&m.querySelector('h2');
+ if(h){h.insertAdjacentHTML('beforebegin',`<div class="crumb">Step ${f[0]} of 4</div>`);m.lastElementChild.insertAdjacentHTML('beforebegin',`<button class="b p nx" data-a="v:${f[1]}">${f[2]} →</button>`)}}}
+{const c=document.createElement('style');c.textContent=`
+body.in #sfab{display:none!important}
+.crumb{font-size:11.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--gold)}
+.nx{width:100%;min-height:48px;margin-top:8px}
+.stp{display:flex;gap:12px}.stp>i{flex:none;width:32px;height:32px;border-radius:50%;background:var(--ac2);font-style:normal;font-weight:800;display:flex;align-items:center;justify-content:center}.stp p{margin:0 0 8px;font-size:13.5px}.stp h3{margin:4px 0}.stp.now{border:2px solid var(--gold)}
+.mi{display:flex;gap:12px;align-items:center;width:100%;text-align:left;font:inherit;color:var(--tx);background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:12px;margin-bottom:6px;cursor:pointer}.mi svg{width:22px;height:22px;flex:none}.mi small{display:block}
+.fold{margin-bottom:12px}.fold>summary{cursor:pointer;font-weight:700;padding:13px 14px;background:var(--card);border:1px solid var(--bd);border-radius:12px}.fold[open]>summary{margin-bottom:8px}
+@media(max-width:700px){.tg{display:none}
+ #bn.on{overflow:hidden}#bn.on button{flex:1;min-width:0}
+ .est,.est tbody,.est tfoot{display:block;width:100%}.est thead{display:none}
+ .est tr{display:grid;grid-template-columns:96px 1fr auto auto;gap:6px 8px;align-items:center;padding:10px;border-bottom:1px solid var(--bd)}
+ .est td{display:block;padding:0;border:0;min-width:0;text-align:left;white-space:normal}.est td.it{grid-column:1/-1;min-width:0}
+ .est tbody td:nth-child(1),.est tbody tr:not(.gh) td:nth-child(n+5):nth-child(-n+9){display:none}
+ .est tbody tr:not(.gh) td:nth-child(10){text-align:right;font-weight:700}
+ .est tr.gh{grid-template-columns:1fr auto auto}.est tr.gh td{background:none;grid-column:auto}.est tr.gh td:nth-child(3){display:none}.est tr.gh{background:var(--ac2)}}`;document.head.appendChild(c)}
+
 boot();
 </script></body></html>
